@@ -18,7 +18,7 @@ function pose(v = vista) {
 const NATURAL = { rx: .03, ry: -.3, rz: 0 };
 async function ligaPlaca() {
   const c = $('#placa');
-  try { if (/[?&]sem3d/.test(location.search)) throw 0; const m = await import('./placa.js'); try { await Promise.race([document.fonts.load('900 100px Overpass', 'PARE?!i'), espera(1500)]); } catch {} placa = m.criaPlaca(c); } catch { app.classList.add('sem3d'); return; }
+  try { if (/[?&]sem3d/.test(location.search)) throw 0; const m = await import('./placa.js'); try { await Promise.race([document.fonts.load('900 100px Overpass', 'GOLPEOK?!'), espera(1500)]); } catch {} placa = m.criaPlaca(c); } catch { app.classList.add('sem3d'); return; }
   const p = pose(); Object.assign(placa.e, NATURAL, p, calmo ? {} : { y: p.y + app.clientHeight * .9, ry: -.3 - TAU * 1.5 }); placa.desenha(0);
   if (!calmo) { anima(placa.e, { y: p.y }, { type: 'spring', stiffness: 70, damping: 13, delay: .1 }); anima(placa.e, { ry: -.3 }, { type: 'spring', stiffness: 34, damping: 9, delay: .1 }); brilha(.9); }
   let ult = 0, n = 0, lento = 0; const laco = t => {
@@ -50,15 +50,15 @@ $('#fechar').onclick = () => sair(); addEventListener('keydown', e => { if (e.ke
 resposta.addEventListener('scroll', () => topo.classList.toggle('cheio', resposta.scrollTop > 60), { passive: true });
 
 /* ===================== conferir ===================== */
-async function confere(texto, { foto, tipoLido } = {}) {
+async function confere(texto, { foto, tipoLido, estranho } = {}) {
   texto = (texto || '').trim(); if (!texto) { campo.focus(); return aviso('Cole a mensagem, o link, o boleto ou o Pix. Ou mande o print.'); }
-  campo.blur(); toque(15); const v = ++vez; fotoAtual = foto || null; const r = analisa(texto), op = { foto, refaz: () => sair(), corrige: () => sair(texto) };
+  campo.blur(); toque(15); const v = ++vez; fotoAtual = foto || null; const r = analisa(texto, new Date(), { estranho }), op = { foto, refaz: () => sair(), corrige: () => sair(texto) };
   app.dataset.nivel = 'lendo'; resp.monta(r, op); anima($('.veredito'), { y: [-60, 0], opacity: [0, 1] }, { type: 'spring', stiffness: 170, damping: 16, delay: .12 }); const [t, s] = resp.titulo(r); vt.textContent = 'Conferindo…'; vs.textContent = ''; anima([...folha.children].filter(x => !x.classList.contains('prova')), { opacity: 0 }, { duration: 0 }); muda('resposta'); embala();
   const pv = $('.prova', folha); if (pv && !tipoLido) anima(pv, { opacity: [0, 1], y: [90, 0], rotate: [2.5, 0] }, { ...MOLA, delay: .1 }); await espera(260); await resp.varre(); if (v !== vez) return;
   mostra(r, t, s, v);
 }
 async function mostra(r, t, s, v) {
-  giraAte(resp.PLACA[r.nivel], 1); await espera(560); if (v !== vez) return; app.dataset.nivel = r.nivel; toque(r.nivel === 'alto' ? [40, 60, 40, 60, 90] : 25);
+  giraAte(resp.placaDe(r), 1); await espera(560); if (v !== vez) return; app.dataset.nivel = resp.placaDe(r) === 'atencao' ? 'medio' : r.nivel; $('.veredito').classList.toggle('grito', t.length < 13); toque(r.nivel === 'alto' ? [40, 60, 40, 60, 90] : 25);
   vt.textContent = t; vs.textContent = s; anima($('.veredito'), { rotateX: [88, 0], scale: [.92, 1] }, { type: 'spring', stiffness: 210, damping: 13 }); anima(vt, { scale: [.8, 1] }, PULO); resp.chega(); vt.focus({ preventScroll: true });
 }
 resp.aoRecusar(async r => { const v = ++vez; resposta.scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); embala(); await espera(500); if (v !== vez) return; resp.monta(r, { refaz: () => sair(), corrige: () => sair(r.texto) }); const [t, s] = resp.titulo(r); vt.textContent = ''; vs.textContent = ''; mostra(r, t, s, v); });
@@ -72,7 +72,7 @@ async function lePrint(arq) {
   let r = null; try { const { lePrint } = await import('./leitor.js'); r = await lePrint(arq, p => { if (v !== vez) return; vs.textContent = p < 0 ? 'Preparando o leitor. Na primeira vez demora um pouco mais.' : `${Math.round(p * 100)}% lido`; if (p >= 0) barra.style.transform = `scaleX(${p})`; }); } catch (e) { console.error(e); }
   vai?.stop?.(); if (v !== vez) return; if (!r) { sair(); return aviso('Não consegui abrir o leitor. Confira a internet, ou copie o texto e cole.'); }
   if (r.texto.replace(/\s/g, '').length < 6) { sair(); return aviso('Não achei texto nessa imagem. Tente um print mais nítido, ou cole o texto.'); }
-  confere(r.texto, { foto, tipoLido: r.tipo });
+  confere(r.texto, { foto, tipoLido: r.tipo, estranho: r.estranho });
 }
 $('#b-foto').onclick = () => arquivo.click(); arquivo.onchange = () => { const a = arquivo.files[0]; arquivo.value = ''; if (a) lePrint(a); };
 addEventListener('paste', e => { const a = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (a && vista === 'inicio') { e.preventDefault(); lePrint(a); } });

@@ -15,9 +15,9 @@ function poligono(n, R, giro, canto) {
 const FORMA = { losango: k => poligono(4, 1.34 * k, PI / 2, .2 * k), octogono: k => poligono(8, 1.14 * k, PI / 8, .05 * k), quadrado: k => poligono(4, 1.4 * k, PI / 4, .24 * k) };
 export const PLACAS = {
   pergunta: { forma: 'losango', fundo: '#ffc60b', borda: '#17150f', tinta: '#17150f', texto: '?', corpo: 1.02, folga: .1, linha: .055 },
-  pare: { forma: 'octogono', fundo: '#c9152a', borda: '#ffffff', tinta: '#ffffff', texto: 'PARE', corpo: .66, folga: .06, linha: .055 },
+  pare: { forma: 'octogono', fundo: '#c9152a', borda: '#ffffff', tinta: '#ffffff', texto: 'GOLPE', corpo: .55, folga: .06, linha: .055 },
   atencao: { forma: 'losango', fundo: '#ff8a1c', borda: '#17150f', tinta: '#17150f', texto: '!', corpo: 1.08, folga: .1, linha: .055 },
-  siga: { forma: 'quadrado', fundo: '#0a5bb0', borda: '#ffffff', tinta: '#ffffff', texto: 'i', corpo: 1.24, folga: .08, linha: .055 },
+  siga: { forma: 'quadrado', fundo: '#0a7d47', borda: '#ffffff', tinta: '#ffffff', texto: 'OK', corpo: .98, folga: .08, linha: .055 },
 };
 
 // frente: película refletiva com trama de colmeia, borda e o sinal

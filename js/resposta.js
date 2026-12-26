@@ -1,18 +1,28 @@
 // Mostra a resposta: a mensagem marcada, o que entregou, o que fazer e o raio-x de boleto e Pix.
-import { el, $, $$, ic, anima, calmo, espera, stagger, MOLA, PULO, copia, aviso, toque } from './ui.js';
-import { nomeFamilia, passosDe, escondeChave, reais } from './motor.js';
+import { el, $, $$, ic, anima, calmo, espera, stagger, MOLA, PULO, SAI, copia, aviso, toque } from './ui.js';
+import { nomeFamilia, ordemDe, passosDe, escondeChave, reais } from './motor.js';
+import { duvidaDe, O_QUE } from './duvidas.js';
 import { escolheCaso } from './socorro.js';
 
 const ENDERECO = 'https://oveelhafps-bit.github.io/e-golpe/';
-export const PLACA = { alto: 'pare', medio: 'atencao', baixo: 'siga', confere: 'siga' };
+export const placaDe = r => r.nivel === 'alto' ? 'pare' : r.nivel === 'medio' || (r.nivel === 'confere' && r.tipo !== 'link') ? 'atencao' : 'siga';
 const linhaBonita = l => l.length === 47 ? l.replace(/^(\d{5})(\d{5})(\d{5})(\d{6})(\d{5})(\d{6})(\d)(\d{14})$/, '$1.$2 $3.$4 $5.$6 $7 $8') : l.replace(/^(\d{11})(\d)(\d{11})(\d)(\d{11})(\d)(\d{11})(\d)$/, '$1-$2 $3-$4 $5-$6 $7-$8');
 
+// o veredito em duas linhas: o que é, e a ordem do que fazer
 export function titulo(r) {
-  if (r.tipo === 'boleto') return r.nivel === 'confere' ? ['Os números batem.', 'Agora confira pra quem vai o dinheiro.'] : r.nivel === 'alto' ? ['Não pague ainda.', r.motivo || 'Os números deste boleto não fecham.'] : ['Confira de novo.', 'Falta ou sobra número neste boleto.'];
-  if (r.tipo === 'pix') return r.nivel === 'confere' ? ['O código está inteiro.', 'Agora confira pra quem vai o dinheiro.'] : r.nivel === 'alto' ? ['Não pague.', r.motivo || 'Este Pix tem coisa errada.'] : ['Confira de novo.', 'O código do Pix chegou incompleto.'];
-  if (r.nivel === 'alto') return ['Tem tudo de golpe.', r.familia && r.familia !== 'geral' ? `Parece o golpe “${nomeFamilia(r.familia).toLowerCase()}”.` : 'Não clique, não pague e não responda.'];
-  if (r.nivel === 'medio') return ['Desconfie.', 'Tem coisa estranha aí. Confirme antes de fazer qualquer coisa.'];
-  return ['Não achei nada suspeito.', 'Isso não é garantia. Se pedir dinheiro, senha ou código, confirme por outro caminho.'];
+  if (r.t) return [r.t, r.s || ''];
+  if (r.tipo === 'boleto') return r.nivel === 'confere' ? ['Falta conferir uma coisa.', 'Os números batem. Agora veja pra quem vai o dinheiro.'] : r.nivel === 'alto' ? ['Não pague.', r.motivo || 'Os números deste boleto não fecham.'] : ['Confira de novo.', 'Falta ou sobra número neste boleto.'];
+  if (r.tipo === 'pix') return r.nivel === 'confere' ? ['Falta conferir uma coisa.', 'O código está inteiro. Agora veja pra quem vai o dinheiro.'] : r.nivel === 'alto' ? ['É golpe.', r.motivo || 'Este Pix tem coisa errada. Não pague.'] : ['Confira de novo.', 'O código do Pix chegou incompleto.'];
+  if (r.nivel === 'alto') return [r.certeza === 'quase' ? 'Quase certeza que é golpe.' : 'É golpe.', r.familia === 'geral' ? ordemDe('geral') : `${nomeFamilia(r.familia)}.\n${ordemDe(r.familia)}`];
+  if (r.tipo === 'link') {
+    const l = r.link; if (r.nivel === 'confere') return [l.oficial === 'um banco' ? 'É site de banco.' : l.oficial === 'Governo' ? 'É site do governo.' : `É o site oficial. ${l.oficial}.`, 'Pode abrir. Só confira se o endereço continua esse depois que carregar.'];
+    if (r.nivel === 'baixo') return ['Site conhecido.', 'Pode abrir. Se pedir senha ou cartão, pare e confira de novo.'];
+    return l.conversa ? ['Leva pra uma conversa.', 'O link é do aplicativo, mas do outro lado pode ser qualquer pessoa.'] : l.curto ? ['Esse link esconde o site.', 'Não dá pra saber aonde ele leva. Me diga como ele chegou.'] : ['Não conheço esse site.', 'Me diga como ele chegou que eu te respondo.'];
+  }
+  if (r.familia === 'codigo') return ['Esse código é só seu.', 'Não passe pra ninguém, nem pra quem diz ser do suporte.'];
+  if (r.familia === 'curta') return ['Só isso não dá pra saber.', 'Cole mais da conversa, ou responda aqui embaixo.'];
+  if (r.nivel === 'medio') return ['Pode ser golpe.', 'Responda uma pergunta que eu te digo.'];
+  return ['Não parece golpe.', r.pede ? 'Parece conversa normal. Se for dinheiro, confirme por ligação.' : 'Não vi pedido de dinheiro, senha, código nem clique.'];
 }
 
 // a mensagem, com cada sinal pintado de amarelo
@@ -29,16 +39,18 @@ export function monta(r, { foto, refaz, corrige }) {
   /* a mensagem conferida */
   if (r.tipo === 'mensagem' || r.tipo === 'link') {
     const pv = prova(r), art = el('article.prova', { class: r.nivel }, foto && el('img', { src: foto, alt: 'Print que você mandou' }), pv, el('i.feixe', { 'aria-hidden': 'true' }), r.nivel === 'alto' && el('i.fita', { 'aria-hidden': 'true' }), el('button.link', { onclick: corrige }, foto ? 'Li errado? Corrigir o texto' : 'Mudar o texto')); blocos.push(art);
+    const duv = duvidaDe(r); if (duv && r.nivel === 'medio') { const d = decide(r, duv); d.hidden = true; blocos.unshift(d); } // entra por cima quando a placa para
     const vistos = new Set(), S = r.sinais.filter(x => { const k = x.titulo; if (vistos.has(k)) return false; vistos.add(k); return true; });
-    if (S.length && r.nivel !== 'baixo') blocos.push(el('section.bloco', {}, el('h3', {}, r.nivel === 'alto' ? 'O que entregou' : 'O que está estranho'), el('ul.sinais', {}, S.map(x => { const i = r.sinais.indexOf(x), m = x.i != null; return el('li', {}, minip(forca(x.peso)), el('div', {}, m ? el('button.ver', { onclick: () => mostraMarca(i) }, x.titulo) : el('b', {}, x.titulo), el('p', {}, x.porque))); }))));
-    else if (S.length) blocos.push(el('section.bloco', {}, el('h3', {}, 'Só um detalhe'), el('ul.sinais', {}, S.map(x => el('li', {}, minip('f1'), el('div', {}, el('b', {}, x.titulo), el('p', {}, x.porque)))))));
-    const passos = r.nivel === 'baixo' ? ['Pediu dinheiro, senha ou código? Confirme por ligação, num número que você já tinha.', 'Tem link? Prefira abrir o app ou digitar o endereço oficial.', 'Ficou com a pulga atrás da orelha? Mostre pra alguém antes de responder.'] : passosDe(r.familia);
-    blocos.push(rota(r.nivel === 'baixo' ? 'Antes de responder' : 'Faça agora', passos));
+    if (S.length && (r.nivel === 'alto' || r.nivel === 'medio')) blocos.push(el('section.bloco', {}, el('h3', {}, r.nivel === 'alto' ? 'O que entregou' : 'O que está estranho'), el('ul.sinais', {}, S.map(x => { const i = r.sinais.indexOf(x), m = x.i != null; return el('li', {}, minip(forca(x.peso)), el('div', {}, m ? el('button.ver', { onclick: () => mostraMarca(i) }, x.titulo) : el('b', {}, x.titulo), el('p', {}, x.porque))); }))));
+    else if (S.length && r.nivel !== 'siga') blocos.push(el('section.bloco', {}, el('h3', {}, 'Só um detalhe'), el('ul.sinais', {}, S.map(x => el('li', {}, minip('f1'), el('div', {}, el('b', {}, x.titulo), el('p', {}, x.porque)))))));
+    const passos = r.passos || (r.nivel === 'alto' ? passosDe(r.familia) : r.nivel === 'confere' || (r.tipo === 'link' && r.nivel === 'baixo') ? ['Confira o endereço de novo depois que a página abrir.', 'Senha e cartão, só se foi você que quis entrar.'] : r.nivel === 'medio' && r.familia !== 'curta' && r.tipo !== 'link' ? passosDe(r.familia) : null);
+    if (passos) blocos.push(rota(r.nivel === 'alto' ? 'Faça agora' : r.nivel === 'siga' ? 'Só confira' : r.nivel === 'medio' ? 'Enquanto isso' : 'Se for abrir', passos));
+    if (duv && r.nivel !== 'medio') { const abre = el('button.link', { onclick: () => { const d = decide(r, O_QUE); abre.replaceWith(d); anima(d, { opacity: [0, 1], y: [30, 0] }, MOLA); toque(); } }, 'Ainda desconfio dela'); blocos.push(el('section.bloco.duvido', {}, abre)); }
   } else if (r.tipo === 'boleto') blocos.push(...boleto(r, corrige)); else if (r.tipo === 'pix') blocos.push(...pix(r, corrige));
   /* saídas */
   const msg = resumo(r, t);
   blocos.push(el('div.saidas', {},
-    r.nivel !== 'baixo' && el('a.bt', { href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, ic('zap'), 'Avisar alguém'),
+    r.nivel === 'alto' && el('a.bt', { href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, ic('zap'), 'Avisar alguém'),
     el('button.bt.branco', { onclick: refaz }, ic('lupa'), 'Conferir outra'), el('button.bt.perigo', { onclick: () => escolheCaso() }, ic('alerta'), 'Já cliquei ou paguei')));
   cx.replaceChildren(...blocos); const fita = $('.fita', cx); if (fita) anima(fita, { x: '-125%' }, { duration: 0 }); return cx;
 }
@@ -51,6 +63,11 @@ function mostraMarca(i) { const m = $(`#folha-r mark[data-s="${i}"]`); if (!m) r
 const tabela = l => el('dl.raio', {}, l.filter(Boolean).map(([k, v, c]) => el('div', { class: c || '' }, el('dt', {}, k), el('dd', {}, v))));
 // a pergunta que decide: quem recebe é quem devia?
 const pergunta = (t, sim, nao, aoSim, aoNao) => { const q = el('section.pergunta', {}, el('h3', {}, t), el('div.par', {}, el('button.bt.branco', { onclick: () => { toque(); aoSim(q); } }, ic('check'), sim), el('button.bt.branco', { onclick: () => { toque([20, 40, 20]); aoNao(); } }, ic('x'), nao))); return q; };
+const opcao = (t, i, fn) => { const b = el('button.escolha', { onclick: () => { toque(18); const irmas = [...b.parentElement.children].filter(x => x !== b); b.parentElement.inert = true; b.classList.add('foi'); anima(irmas, { opacity: .25, scale: .97 }, SAI); anima(b, { scale: [1, 1.04, 1] }, PULO); setTimeout(fn, calmo ? 0 : 260); } }, ic(i), el('span', {}, t)); return b; };
+// a pergunta que decide. Resposta vira veredito, ou abre a próxima pergunta
+function decide(r, d) {
+  const q = el('section.pergunta.decide', {}, el('h3', {}, d.q), el('div.escolhas', {}, d.op.map(([t, i, v]) => opcao(t, i, () => v.q ? troca(q, ...decide(r, v).childNodes) : recusa({ ...r, t: undefined, s: undefined, passos: undefined, motivo: undefined, ...v, sinais: v.sinais ? [...v.sinais, ...(r.sinais || []).filter(x => x.i != null && r.nivel !== 'baixo')] : [] }))))); return q;
+}
 const troca = (q, ...n) => { q.replaceChildren(...n); anima(q, { scale: [.97, 1], opacity: [.3, 1] }, PULO); };
 let recusa = () => {}; export const aoRecusar = f => { recusa = f; };
 
@@ -59,15 +76,17 @@ function boleto(r, corrige) {
   const quem = b.banco || (b.codigo ? 'banco ' + b.codigo : b.segmento), venc = b.vence && b.vence.toLocaleDateString('pt-BR'), passou = b.vence && b.vence < new Date(new Date().toDateString());
   const X = el('section.bloco', {}, el('h3', {}, 'Raio-x do boleto'), tabela([[b.tipo === 'banco' ? 'Banco' : 'Tipo de conta', quem, 'gr'], b.valor && ['Valor', reais(b.valor), 'gr'], venc && ['Vencimento', venc + (passou ? ' (já passou)' : '')], ['Código', linhaBonita(b.linha), 'cod']]), r.nivel !== 'alto' && el('button.link', { onclick: async () => aviso(await copia(b.linha) ? 'Código copiado.' : 'Não consegui copiar.') }, 'Copiar o código'));
   if (r.nivel === 'alto') return [X, el('section.bloco', {}, el('h3', {}, 'O que entregou'), el('ul.sinais', {}, r.sinais.map(x => el('li', {}, minip(forca(x.peso)), el('div', {}, el('b', {}, x.titulo), el('p', {}, x.porque)))))), rota('Faça agora', ['Não pague por este código.', 'Baixe a segunda via no app ou no site oficial da empresa, digitando o endereço.', 'Se veio por e-mail ou mensagem, avise a empresa.'])];
+  if (r.nivel === 'siga' || r.fim) return [X, rota('Só confira', r.passos)];
   if (b.tipo !== 'banco') return [X, rota('Antes de confirmar', ['Veja se o valor é o mesmo da conta.', 'No app do banco, leia o nome de quem recebe. Tem que ser a empresa ou o órgão da conta.', 'Nome de pessoa ou de empresa desconhecida? Não confirme.'])];
-  return [X, pergunta(`O papel mostra o logotipo do ${quem}?`, 'Mostra', 'É de outro banco', q => troca(q, el('h3', {}, 'Certo. Falta um passo.'), el('p', {}, 'Cole o código no app do seu banco e, antes de confirmar, leia o nome de quem recebe. Tem que ser a empresa que você está pagando.')), () => recusa({ ...r, nivel: 'alto', motivo: `O código é do ${quem}, mas o papel mostra outro banco.`, sinais: [{ peso: 6, titulo: 'O banco do código não é o do papel', porque: 'Quem adultera boleto troca os números e esquece o logotipo. É o sinal mais comum de boleto falso.' }] }))];
+  return [X, pergunta(`O papel mostra o logotipo do ${quem}?`, 'Mostra', 'É de outro banco', () => recusa({ ...r, nivel: 'siga', t: 'Pode seguir.', s: 'No app do banco, leia o nome de quem recebe antes de confirmar.', passos: ['Cole o código no app do seu banco.', 'Leia o nome de quem recebe. Tem que ser a empresa que você está pagando.', 'Apareceu nome de pessoa ou empresa que você não conhece? Cancele.'] }), () => recusa({ ...r, nivel: 'alto', motivo: `O código é do ${quem}, mas o papel mostra outro banco.`, sinais: [{ peso: 6, titulo: 'O banco do código não é o do papel', porque: 'Quem adultera boleto troca os números e esquece o logotipo. É o sinal mais comum de boleto falso.' }] }))];
 }
 function pix(r, corrige) {
   const p = r.pix; if (!p || r.invalido || p.quebrado) return [el('section.bloco', {}, el('h3', {}, 'O que veio'), el('p.codigo', {}, (r.texto || '').slice(0, 400)), el('p', {}, r.sinais?.[0]?.porque || 'O código chegou cortado. Copie de novo, inteiro.'), el('button.link', { onclick: corrige }, 'Corrigir o código'))];
   const nome = p.nome || 'sem nome', X = el('section.bloco', {}, el('h3', {}, 'Raio-x do Pix'), tabela([['Quem recebe', nome, 'gr'], p.valor != null && ['Valor', reais(p.valor), 'gr'], p.cidade && ['Cidade', p.cidade], p.chave ? [/^chave/.test(p.tipoChave) ? 'Chave aleatória' : 'Chave (' + p.tipoChave + ')', escondeChave(p.chave, p.tipoChave), 'cod'] : ['Tipo', 'Cobrança gerada na hora, a chave não aparece'], p.recado && ['Recado', p.recado], p.automatico && ['Atenção', 'Este código também liga o Pix Automático: vai cobrar de novo todo mês']]));
   const S = r.sinais?.length ? el('section.bloco', {}, el('h3', {}, r.nivel === 'alto' ? 'O que entregou' : 'Repare nisso'), el('ul.sinais', {}, r.sinais.map(x => el('li', {}, minip(forca(x.peso)), el('div', {}, el('b', {}, x.titulo), el('p', {}, x.porque)))))) : '';
+  if (r.nivel === 'siga' || r.fim) return [X, rota(r.fim ? 'Faça agora' : 'Só confira', r.passos)];
   if (r.nivel === 'alto') return [X, S, rota('Faça agora', ['Não pague.', 'Peça os dados de novo por um telefone que você já tinha.', 'Se insistirem ou apressarem, é golpe.'])].filter(Boolean);
-  return [X, S, pergunta(`Você queria pagar ${nome}?`, 'Queria', 'Não é quem eu esperava', q => troca(q, el('h3', {}, 'Certo. Falta um passo.'), el('p', {}, `Na tela do banco, antes da senha, o nome tem que aparecer igual: ${nome}. Se vier outro nome, cancele.`)), () => recusa({ ...r, nivel: 'alto', motivo: `O dinheiro iria pra ${nome}, que não é quem você esperava.`, sinais: [{ peso: 6, titulo: 'O nome de quem recebe é outro', porque: 'No Pix, o nome não mente. Se não é a pessoa ou a loja, o dinheiro vai pra conta de um golpista.' }] }))].filter(Boolean);
+  return [X, S, pergunta(`Você queria pagar ${nome}?`, 'Queria', 'Não é quem eu esperava', q => troca(q, el('h3', {}, 'Como esse Pix chegou pra você?'), el('div.escolhas', {}, opcao('Peguei na loja ou no site que eu abri', 'sacola', () => recusa({ ...r, nivel: 'siga', t: 'Pode seguir.', s: `Na tela do banco, o nome tem que aparecer igual: ${nome}.`, passos: ['Cole o código no app do seu banco.', `Antes da senha, leia o nome: ${nome}.`, 'Veio outro nome? Cancele.'] })), opcao('Mandaram por mensagem ou e-mail', 'zap', () => recusa({ ...r, nivel: 'medio', t: 'Ligue antes de pagar.', s: 'Pix que chega por mensagem é o jeito mais comum de golpe. Uma ligação resolve.', fim: true, passos: ['Ligue pra pessoa ou empresa num número que você já tinha.', `Pergunte se a chave no nome de ${nome} é dela.`, 'Não conseguiu falar? Não pague ainda.'] })))), () => recusa({ ...r, nivel: 'alto', motivo: `O dinheiro iria pra ${nome}, que não é quem você esperava.`, sinais: [{ peso: 6, titulo: 'O nome de quem recebe é outro', porque: 'No Pix, o nome não mente. Se não é a pessoa ou a loja, o dinheiro vai pra conta de um golpista.' }] }))].filter(Boolean);
 }
 
 /* ---------- a varredura e a chegada da resposta ---------- */
@@ -78,6 +97,7 @@ export async function varre() { // o farol passa e vai pintando o que é suspeit
 }
 export function chega() {
   const fita = $('#folha-r .fita'); if (fita) anima(fita, { x: ['-125%', '0%'] }, { type: 'spring', stiffness: 170, damping: 21, delay: .25 });
+  const d = $('#folha-r > .decide[hidden]'), pv = $('#folha-r > .prova'); if (d) { d.hidden = false; const h = d.offsetHeight + 14; if (pv) anima(pv, { y: [-h, 0] }, { type: 'spring', stiffness: 190, damping: 24 }); anima($$('.escolha', d), { opacity: [0, 1], x: [-34, 0] }, { ...MOLA, delay: stagger(.06, { startDelay: .18 }) }); }
   const b = [...$('#folha-r').children].filter(x => !x.classList.contains('prova')); anima(b, { opacity: [0, 1], y: [46, 0] }, { ...MOLA, delay: stagger(.08, { startDelay: .2 }) });
   $$('#folha-r .sinais li').forEach((li, k) => anima($('.minip', li), { rotateY: [180, 0], scale: [.4, 1] }, { ...PULO, delay: .4 + k * .08 }));
 }

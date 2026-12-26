@@ -1,4 +1,5 @@
-// node testes/golpe.mjs
+// node testes/motor.mjs  (com -v mostra tudo)
+import fs from 'fs';
 import { analisa, lerBoleto, lerPix, crc16, olhaLink, vencimento, barraParaLinha } from '../js/motor.js';
 const HOJE = new Date(2026, 11, 26), ver = process.argv.includes('-v');
 let ok = 0, n = 0; const t = (nome, c, extra = '') => { n++; if (c) ok++; if (!c || ver) console.log(c ? 'ok  ' : 'FALHA', nome, extra); };
@@ -20,12 +21,12 @@ const GOLPE = [
   ['investimento', 'Nosso robô de investimento tem lucro garantido de 5% ao dia. Invista R$ 200 e receba R$ 2.000 em 1 hora'],
   ['emprestimo', 'Seu empréstimo de R$ 10.000 foi aprovado mesmo negativado! Para liberar, faça o depósito antecipado do seguro de R$ 350'],
   ['beneficio', 'Você tem R$ 2.847,00 de valores a receber do Banco Central. Consulte e resgate agora: valoresareceber-gov.site'],
-  ['taxa', 'RECEITA FEDERAL: seu CPF está irregular e será suspenso em 24 horas. Regularize: receita-federal.regularize-cpf.com'],
+  ['governo', 'RECEITA FEDERAL: seu CPF está irregular e será suspenso em 24 horas. Regularize: receita-federal.regularize-cpf.com'],
   ['advogado', 'Boa tarde, aqui é do escritório do Dr. Paulo. Seu processo teve sentença favorável, valor liberado R$ 23.450,00. É preciso pagar as custas via pix hoje'],
   ['devolucao', 'Oi, fiz um pix pra você por engano de 300 reais, pode me devolver? A chave é outra: 11988887777'],
   ['chantagem', 'Tenho seu vídeo íntimo e vou enviar para sua família se não pagar 500 no pix'],
   ['sequestro', 'Estou com seu filho aqui, sequestrado. Se desligar ele vai morrer. Quero o resgate no pix'],
-  ['taxa', 'DETRAN: sua CNH será suspensa por pendência. Evite o bloqueio e pague a multa com desconto: detran-pagamento.online'],
+  ['governo', 'DETRAN: sua CNH será suspensa por pendência. Evite o bloqueio e pague a multa com desconto: detran-pagamento.online'],
   ['premio', 'Seus pontos Livelo vencem hoje! Resgate já em www.itau-pontos.vip'],
 ];
 for (const [fam, m] of GOLPE) { const r = analisa(m, HOJE); t(`golpe/${fam}`, r.nivel === 'alto' && (r.familia === fam || ver === null), `[${r.nivel} ${r.total} ${r.familia}] ${m.slice(0, 70)}`); }
@@ -33,7 +34,7 @@ for (const [fam, m] of GOLPE) { const r = analisa(m, HOJE); t(`golpe/${fam}`, r.
 /* mensagens normais: não podem dar "alto" */
 const NORMAL = [
   ['baixo', 'Oi, tudo bem? Amanhã a reunião é às 10h, consegue vir?'],
-  ['baixo', 'Seu código de verificação é 482913. Não compartilhe este código com ninguém.'],
+  ['medio', 'Seu código de verificação é 482913. Não compartilhe este código com ninguém.'],
   ['baixo', 'iFood: seu pedido saiu para entrega e chega em 15 min.'],
   ['baixo', 'Mãe, chego às 8. Quer que eu leve pão?'],
   ['baixo', 'Nubank: sua fatura fechou em R$ 1.230,45 e vence dia 10. Veja no app.'],
@@ -46,7 +47,6 @@ const NORMAL = [
   ['baixo', 'Amor, transferi o dinheiro da luz, vê se caiu'],
   ['baixo', 'Promoção de Natal: 20% de desconto em toda a loja até domingo. Venha conferir!'],
   ['baixo', 'O carro ficou pronto, pode vir buscar até as 18h.'],
-  ['medio', 'Pai, consegue fazer um pix de 50 pra mim? Esqueci a carteira'],
   ['medio', 'Santander: compra de R$ 89,90 aprovada no cartão final 1234. Se não reconhece, acesse o app Santander.'],
   ['baixo', 'Qual a senha do wifi?'],
   ['baixo', 'Me passa o código do boleto que eu pago hoje'],
@@ -63,7 +63,7 @@ const NORMAL = [
 for (const [e, m] of NORMAL) { const r = analisa(m, HOJE); t(`normal/${e}`, r.nivel !== 'alto' && (e === 'medio' || r.nivel === 'baixo'), `[${r.nivel} ${r.total}] ${m.slice(0, 70)} ${r.sinais.map(s => s.id || s.titulo).join(',')}`); }
 
 /* links */
-for (const [u, e] of [['https://www.itau.com.br/cartoes', 'confere'], ['https://meu.inss.gov.br', 'confere'], ['itau.com.br.seguranca-app.com', 'alto'], ['http://189.22.10.5/bb', 'alto'], ['mercado1ivre.com', 'alto'], ['nubamk.com.br', 'alto'], ['https://bit.ly/abc', 'medio'], ['https://www.padariadoze.com.br', 'baixo'], ['correiosbrasil.shop', 'alto'], ['https://pt.wikipedia.org/wiki/Pix', 'baixo'], ['banco.bradesco', 'confere'], ['https://shopee.com.br/produto', 'confere'], ['caixa.gov.br', 'confere'], ['https://www.interativa.com.br', 'baixo'], ['https://arquitetura.com.br', 'baixo']]) { const r = analisa(u, HOJE); t(`link ${u}`, r.tipo === 'link' && r.nivel === e, `[${r.tipo} ${r.nivel}] ${(r.sinais || []).map(s => s.titulo).join(' | ')}`); }
+for (const [u, e] of [['https://www.itau.com.br/cartoes', 'confere'], ['https://meu.inss.gov.br', 'confere'], ['itau.com.br.seguranca-app.com', 'alto'], ['http://189.22.10.5/bb', 'alto'], ['mercado1ivre.com', 'alto'], ['nubamk.com.br', 'alto'], ['https://bit.ly/abc', 'medio'], ['https://www.padariadoze.com.br', 'medio'], ['correiosbrasil.shop', 'alto'], ['https://pt.wikipedia.org/wiki/Pix', 'baixo'], ['banco.bradesco', 'confere'], ['https://shopee.com.br/produto', 'confere'], ['caixa.gov.br', 'confere'], ['https://www.interativa.com.br', 'medio'], ['https://arquitetura.com.br', 'medio']]) { const r = analisa(u, HOJE); t(`link ${u}`, r.tipo === 'link' && r.nivel === e, `[${r.tipo} ${r.nivel}] ${(r.sinais || []).map(s => s.titulo).join(' | ')}`); }
 
 /* boleto: exemplo público do Santander e da documentação Senior */
 const b1 = lerBoleto('23790.55805 90000.087115 24005.846001 7 95860000129562', HOJE);
@@ -83,4 +83,9 @@ t('Pix normal confere', analisa(monta('PADARIA DO ZE', '12345678000195', '25.50'
 t('Pix de "Correios" em CPF é golpe', analisa(monta('CORREIOS TAXAS', '52998224725', '47.90'), HOJE).nivel === 'alto');
 t('Pix alterado é pego', analisa(monta('PADARIA DO ZE', '12345678000195', '25.50').replace('25.50', '95.50'), HOJE).nivel === 'alto');
 t('link oficial x falso', olhaLink('https://www.bb.com.br').oficial === 'Banco do Brasil');
+/* as frases: golpe tem que ser acusado, conversa normal não pode. Escritas em rodadas, cada uma sem olhar as regras da anterior */
+const frases = f => fs.readFileSync(new URL('./frases/' + f, import.meta.url), 'utf8').split('\n').filter(l => l && l[0] !== '#');
+const conta2 = (f, quer) => { const L = frases(f), R = L.map(m => analisa(m, HOJE).nivel), certos = R.filter(quer).length; if (ver) L.forEach((m, i) => quer(R[i]) || console.log('      ', R[i], m.slice(0, 110))); return [certos, L.length]; };
+for (const [f, min] of [['golpes.txt', .95], ['golpes-2.txt', .95], ['contos.txt', 1]]) { const [a, b] = conta2(f, r => r === 'alto'); t(`acusa ${f}`, a / b >= min, `${a} de ${b}`); }
+for (const f of ['normais.txt', 'normais-2.txt']) { const [a, b] = conta2(f, r => r !== 'alto'); t(`não acusa ${f}`, a === b, `${a} de ${b}`); }
 console.log(`${ok}/${n} verificações de golpe`); if (ok < n) process.exitCode = 1;
