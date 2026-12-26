@@ -1,0 +1,28 @@
+{
+ "data": "2026-12-26",
+ "denuncias": {
+  "arquivo": "denuncias-20261226.bin",
+  "n": 695786,
+  "seg": 8192,
+  "faixa": 778240,
+  "sal": 1,
+  "bytes": 3,
+  "valor": 4
+ },
+ "visitados": {
+  "arquivo": "visitados-20261226.bin",
+  "n": 742274,
+  "seg": 8192,
+  "faixa": 827392,
+  "sal": 1,
+  "bytes": 2,
+  "valor": 3
+ },
+ "tipos": {
+  "senha": 483513,
+  "cripto": 171611,
+  "investimento": 11148,
+  "jogo": 21846,
+  "loja": 7668
+ }
+}

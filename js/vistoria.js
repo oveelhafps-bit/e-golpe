@@ -1,22 +1,29 @@
 // A vistoria: dezenas de testes nossos no endereço e no texto, um por um, com placar. Nada sai do aparelho e o site suspeito não é aberto.
 import { el, $, $$, ic, anima, depois, calmo, espera, stagger, MOLA, PULO, SAI, toque } from './ui.js';
 import { animate } from '../vendor/motion.js';
-import { CHUTADO, QUANTOS, TLD_RUIM } from './links.js';
+import { CHUTADO, PAIS, QUANTOS, TLD_RUIM } from './links.js';
+import { INFO } from './base.js';
+import { BET } from './datas.js';
 
-const PAIS = { yt: 'Mayotte', cc: 'Ilhas Cocos', tk: 'Tokelau', ml: 'Mali', ga: 'Gabão', cf: 'República Centro-Africana', gq: 'Guiné Equatorial', pw: 'Palau', ws: 'Samoa', la: 'Laos', vc: 'São Vicente', ru: 'Rússia', cn: 'China', su: 'antiga União Soviética', me: 'Montenegro', io: 'Oceano Índico', ly: 'Líbia', to: 'Tonga', sh: 'Santa Helena', gg: 'Guernsey', im: 'Ilha de Man', nz: 'Nova Zelândia', vn: 'Vietnã', id: 'Indonésia', in: 'Índia', ng: 'Nigéria', ph: 'Filipinas', pk: 'Paquistão', bd: 'Bangladesh', us: 'Estados Unidos', uk: 'Reino Unido', pt: 'Portugal', es: 'Espanha', fr: 'França', de: 'Alemanha', it: 'Itália', eu: 'União Europeia', ch: 'Suíça', nl: 'Holanda', pl: 'Polônia', tv: 'Tuvalu', fm: 'Micronésia', am: 'Armênia', ai: 'Anguilla', gd: 'Granada', gy: 'Guiana', at: 'Áustria', st: 'São Tomé', cx: 'Ilha Christmas', nu: 'Niue', be: 'Bélgica', jp: 'Japão', kr: 'Coreia do Sul', hk: 'Hong Kong', tw: 'Taiwan', sg: 'Singapura', my: 'Malásia', th: 'Tailândia', ar: 'Argentina', cl: 'Chile', co: 'Colômbia', mx: 'México', pe: 'Peru', uy: 'Uruguai', py: 'Paraguai', ke: 'Quênia', za: 'África do Sul', gh: 'Gana', ma: 'Marrocos', eg: 'Egito', tr: 'Turquia', ir: 'Irã', sa: 'Arábia Saudita', ae: 'Emirados Árabes', il: 'Israel', kz: 'Cazaquistão', ua: 'Ucrânia', by: 'Belarus', se: 'Suécia', no: 'Noruega', fi: 'Finlândia', dk: 'Dinamarca', gl: 'Groenlândia', is: 'Islândia', ie: 'Irlanda', gr: 'Grécia', cz: 'Tchéquia', hu: 'Hungria', ro: 'Romênia', bg: 'Bulgária', lt: 'Lituânia', lv: 'Letônia', ee: 'Estônia', ge: 'Geórgia', az: 'Azerbaijão', mn: 'Mongólia', np: 'Nepal', lk: 'Sri Lanka', kh: 'Camboja', mm: 'Mianmar', au: 'Austrália', ca: 'Canadá', br: 'Brasil' };
+export const mil = n => Math.floor(n / 1000).toLocaleString('pt-BR') + ' mil'; // 695786 vira 695 mil
+
 const tem = (l, re) => l.sinais.find(s => re.test(s.titulo));
 
 /* cada teste devolve [nome, passou?, o que achou]. null = não se aplica, e não entra na conta */
 function doLink(l) {
   let u; try { u = new URL(/^https?:/i.test(l.texto) ? l.texto : 'https://' + l.texto); } catch { return []; }
   const serio = l.oficial || l.conhecido, cam = u.pathname.split('/').filter(Boolean), fim = l.final, busca = decodeURIComponent(u.search || ''), marca = tem(l, /^Finge ser/), nome = l.dominio.replace(/\.(?:com|net|org|gov)?\.?br$|\.[a-z]+$/, ''), cod = cam.find(c => CHUTADO.test(c)), esquema = /^https?:/i.exec(l.texto)?.[0].toLowerCase();
+  const den = l.denuncia, vis = l.visita, FAIXA = { 1000: 'mil', 5000: '5 mil', 10000: '10 mil', 50000: '50 mil', 100000: '100 mil', 500000: '500 mil', 1000000: '1 milhão de' };
   return [
-    ['Dono do site', !!serio, l.oficial ? (l.oficial === 'um banco' ? 'É site de banco.' : `É o site oficial: ${l.oficial}.`) : l.conhecido ? 'É site conhecido.' : l.conversa ? 'O aplicativo é sério, mas do outro lado pode ser qualquer pessoa.' : `Não está entre os ${QUANTOS} sites que eu conheço. Ninguém responde por ele.`],
+    vis !== null && ['Já foi denunciado', !den, den ? den.misto ? `${den.onde} já apareceu numa lista de golpe. Pode ter sido invadido.` : `${den.onde} está entre os ${mil(INFO.denuncias)} endereços denunciados que eu guardo.` : serio ? 'Não.' : `Não está entre os ${mil(INFO.denuncias)} denunciados que eu guardo. Golpe novo pode não ter chegado lá.`],
+    ['Dono do site', !!serio, l.oficial ? (l.oficial === 'um banco' ? 'É site de banco.' : `É o site oficial: ${l.oficial}.`) : l.conhecido ? 'É site conhecido.' : l.conversa ? 'O aplicativo é sério, mas do outro lado pode ser qualquer pessoa.' : `Não é de nenhuma marca que eu conheço. Tenho ${QUANTOS.toLocaleString('pt-BR')} endereços oficiais conferidos.`],
+    vis !== null && !serio && !l.curto && !l.graca && ['Movimento', !!vis, vis ? `Está entre os ${FAIXA[vis]} sites mais abertos no Brasil. Ajuda, mas não prova que é sério.` : 'Quase ninguém no Brasil abre esse site. Endereço de golpe é novo e vive pouco.'],
+    l.cheiro != null && ['Cara de golpe', !(l.cheiro > 3), l.cheiro > 3 ? 'O nome é montado do mesmo jeito que os endereços de golpe que eu conheço.' : 'O nome não lembra os endereços de golpe que eu conheço.'],
     ['Marca imitada', !marca, marca ? marca.porque : 'Não usa nome de empresa conhecida.'],
     ['Final do endereço', serio || !(TLD_RUIM.has(fim) || (fim.length === 2 && !['br', 'io', 'ai', 'me', 'tv', 'co', 'us', 'pt', 'uk', 'eu'].includes(fim))), PAIS[fim] && fim !== 'br' ? `Termina em .${fim}, que é de ${PAIS[fim]}. Empresa daqui usa .br ou .com.` : TLD_RUIM.has(fim) ? `.${fim} custa centavos e é trocado todo dia por quem aplica golpe.` : `Termina em .${fim}, comum.`],
     ['Link escondido', !l.curto, l.curto ? 'É encurtado: não dá pra saber aonde leva antes de abrir.' : 'Mostra pra onde vai.'],
     ['Palavra de isca', !tem(l, /isca|parecer oficial/), tem(l, /isca|parecer oficial/)?.porque || 'Nenhuma no endereço.'],
-    ['Assunto do site', !l.tema && !tem(l, /promete dinheiro/), l.tema === 'cripto' ? 'O nome fala de cripto e não é corretora conhecida.' : l.tema === 'aposta' ? 'É de aposta e não termina em .bet.br, o final dos autorizados.' : tem(l, /promete dinheiro/)?.porque || 'O nome não fala de cripto, aposta nem ganho.'],
+    ['Assunto do site', !l.tema && !tem(l, /promete dinheiro/), l.tema === 'cripto' ? 'O nome fala de cripto e não é corretora conhecida.' : l.tema === 'aposta' ? BET.teste : tem(l, /promete dinheiro/)?.porque || 'O nome não fala de cripto, aposta nem ganho.'],
     ['Código sem sentido', serio || !cod, cod ? `“${cod}” não é nome de página. Código assim esconde o destino e conta quem clicou.` : 'O endereço dá pra ler.'],
     ['Convite com comissão', !tem(l, /indicação/), tem(l, /indicação/)?.porque || 'Não tem código de indicação.'],
     ['Página de graça', !l.graca, l.graca ? 'Qualquer um cria uma dessas em minutos, sem se identificar.' : 'Tem endereço próprio.'],
@@ -56,6 +63,8 @@ export function vistoria(r) {
 
 /* ---------- na tela: placa do carro, velocímetro e a lista ---------- */
 const VELO = `<svg viewBox="0 0 240 134" aria-hidden="true"><g fill="none" stroke-width="20"><path d="M24 120A96 96 0 0 1 72 36.900" stroke="#0a7d47"/><path d="M75.800 34.800A96 96 0 0 1 164.200 34.800" stroke="#ffc60b"/><path d="M168 36.900A96 96 0 0 1 216 120" stroke="#c9152a"/></g><g stroke="#17150f" stroke-width="3" stroke-linecap="round">${Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (1 - i / 12), c = Math.cos(a), s = Math.sin(a), k = i % 3 ? 74 : 68; return `<path d="M${(120 + c * k).toFixed(1)} ${(120 - s * k).toFixed(1)}L${(120 + c * 80).toFixed(1)} ${(120 - s * 80).toFixed(1)}"/>`; }).join('')}</g><g class="agulha"><path d="M115.500 120L119 38q1-3 2 0l3.500 82z" fill="#17150f"/></g><circle cx="120" cy="120" r="11" fill="#17150f"/><circle cx="120" cy="120" r="4" fill="#fff"/></svg>`;
+// o nome cabe inteiro na placa; se for comprido demais, quebra só no ponto
+const nomeNaChapa = h => el('b', { style: { fontSize: Math.max(17, Math.min(39, 470 / h.length)).toFixed(1) + 'px' } }, h.split('.').flatMap((p, i) => i ? [el('wbr'), '.' + p] : [p]));
 const linha = (t, ruim) => el('li', { class: ruim ? 'ruim' : 'bom' }, el('i', { 'aria-hidden': 'true' }, ic(ruim ? 'x' : 'check')), el('div', {}, el('b', {}, t.nome), el('span', {}, t.achou)));
 export function cartaoVistoria(r) {
   const v = vistoria(r); if (v.testes.length < 5) return null;
@@ -63,8 +72,8 @@ export function cartaoVistoria(r) {
   const n = el('b', {}, '0'), agora = el('p.agora', { 'aria-hidden': 'true' }), velo = el('div.velo', { html: VELO }), LR = el('ul.testes', {}, ruins.map(t => linha(t, true))), LB = el('ul.testes', { hidden: true }, bons.map(t => linha(t)));
   const abre = bons.length > 0 && el('button.link.abre-bons', { 'aria-expanded': 'false', onclick: () => { const ab = LB.hidden; abre.setAttribute('aria-expanded', ab); abre.textContent = ab ? 'Esconder os que passaram' : rotB; if (ab) { LB.hidden = false; anima(LB, { height: [0, LB.scrollHeight], opacity: [0, 1] }, MOLA).finished.then(() => { LB.style.height = ''; }); } else depois(anima(LB, { height: [LB.offsetHeight, 0], opacity: 0 }, SAI), () => { LB.hidden = true; LB.style.height = LB.style.opacity = ''; }); toque(8); } }), rotB = `Ver os ${bons.length} que passaram`; if (abre) abre.textContent = rotB;
   const cx = el('section.bloco.vistoria', { 'aria-label': 'Vistoria' }, el('h3', {}, l ? 'Vistoria do link' : 'Vistoria da mensagem'),
-    l && el('div.chapa', { class: l.dominio.length > 17 ? 'longa' : '' }, el('span', {}, pais), el('b', {}, l.host.replace(/^www\./, '')), resto && el('small', {}, resto)),
-    velo, el('p.placar', { role: 'status' }, n, el('span', {}, `de ${tot} testes ${ruins.length === 1 ? 'reprovou' : 'reprovaram'}`)), agora, LR, abre, LB, el('p.nota-v', {}, l ? 'Tudo conferido aqui no seu celular. O site não foi aberto.' : 'Tudo conferido aqui no seu celular.'));
+    l && el('div.chapa', {}, el('span', {}, pais), nomeNaChapa(l.host.replace(/^www\./, '')), resto && el('small', {}, resto)),
+    velo, el('p.placar', { role: 'status' }, n, el('span', {}, `de ${tot} testes ${ruins.length === 1 ? 'reprovou' : 'reprovaram'}`)), agora, LR, abre, LB, el('p.nota-v', {}, l ? l.visita === null ? 'A lista de golpes ainda não abriu neste celular. Com internet, confira de novo.' : 'Tudo conferido aqui no seu celular. O site não foi aberto.' : 'Tudo conferido aqui no seu celular.'));
   const alvo = r.nivel === 'alto' ? Math.max(.8, Math.min(.96, .62 + ruins.length / tot)) : r.nivel === 'medio' ? Math.max(.4, Math.min(.63, .3 + ruins.length / tot)) : Math.min(.26, .06 + ruins.length / tot), ag = $('.agulha', velo);
   const gira = x => { ag.style.transform = `rotate(${-90 + x * 180}deg)`; }; gira(0);
   if (calmo) { gira(alvo); n.textContent = ruins.length; return cx; }

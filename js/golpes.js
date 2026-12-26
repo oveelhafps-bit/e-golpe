@@ -1,6 +1,8 @@
 // O que cada golpe tem em comum. Primeiro os FATOS (o que está escrito), depois as REGRAS (fatos juntos que formam um golpe).
 // Tudo roda no texto já arrumado por texto.js: sem acento, abreviação aberta, e com linkx, valorx, zerox (0800), fonex, pctx no lugar dos números.
 
+import { BET } from './datas.js';
+
 // ~3 = até 3 palavras no meio, sem passar de frase. ≈8 = até 8 palavras, pode passar.
 const monta = s => s.replace(/ \?/g, '\\s*').replace(/~(\d+)/g, (_, n) => `(?:[^\\w.!?]+\\w+){0,${n}}?[^\\w.!?]+`).replace(/≈(\d+)/g, (_, n) => `(?:\\W+\\w+){0,${n}}?\\W+`).replace(/ /g, '\\s+');
 const X = (...p) => new RegExp(p.map(monta).join('|'), 'g');
@@ -11,6 +13,8 @@ const COISA = '(?:encomenda|objeto|pacote|pedido|mercadoria|envio|entrega|remess
 const GRANA = '(?:pix|transferencias?|transf|depositos?|dinheiro|valorx|valor|quantia|pagamentos?|pagar|boletos?|fatura|guia|taxa|conta|\\d{2,})';
 const ORGAO = '(?:receita(?: federal)?|inss|meu inss|detran|denatran|senatran|governo|gov|gov br|govbr|correios|serasa|spc|justica|tribunal|cartorio|forum|ministerio(?: publico| da saude| da fazenda)?|prefeitura|anvisa|tse|tre|banco central|bacen|policia(?: federal| civil)?|fazenda|procuradoria|anatel|procon|sefaz)';
 const PEDE = '(?:manda|mande|mandar|passa|passe|passar|envia|envie|enviar|informa|informe|informar|fala|fale|falar|diz|diga|dizer|dita|ditar|repassa|repasse|repassar|digita|digite|digitar|confirma|confirme|confirmar|compartilha|compartilhe|encaminha|encaminhe|insira|coloque|preciso|precisamos|forneca|copia|copie|me ve|ve|qual e|qual|quais)';
+
+const CASA_BET = '(?:bets?|apostas?|cassinos?|\\w{3,}bet|betano|blaze|kto|bet nacional|esportes da sorte|bet365|tigrinho)';
 
 export const FATOS = {
   /* ---- quem diz que é ---- */
@@ -81,6 +85,7 @@ export const FATOS = {
   massa: X('^\\W*(?:prezad\\w+|car[oa]s?|estimad\\w+|querid\\w+|ola|oi|oii|atencao|aviso|comunicado|dear|hello|hi|hola)\\W+(?:(?:senhor\\w*|a) )?(?:usuari\\w+|clientes?|amigos|membros?|investidor\\w*|assinantes?|consumidor\\w*|candidat\\w+|users?|customers?|friends?|members?|traders?|parceir\\w+|sir|madam|beneficiari\\w+|cidadao|cidadaos|contribuintes?|correntistas?)\\b'),
   isca_ingles: X('\\b(?:pay|paid|hiring|part ?time|account|password|username|verify|verification|withdraw\\w*|deposit\\w*|balance|credited|won|winner|prize|reward|claim|job|salary|income|invest\\w*|trad(?:e|er|ing)|profits?|loan|package|parcel|delivery|suspended|restricted|limited|urgent|congratulations|crypto\\w*|bitcoins?|usdt|gift|free|earn\\w*|money|dollars?|bonus)\\b'),
   investe: X('\\b(?:invest\\w+|invist\\w+|aplicac\\w+|aplique|banca|cripto\\w*|bitcoins?|btc|trader|trading|trade|forex|robo|bot|sinais|day trade|opcoes binarias|minerac\\w+|mining|bolsa de valores|acoes na bolsa|a bolsa|plataforma\\w*|corretora|investment|invest|profit)\\b'),
+  saldo_bet: X(`\\b(?:saldo|dinheiro|valorx|valor(?:es)?|saque|reembolso|devolucao|estorno|ressarcimento)\\b~8${CASA_BET}\\b`, `\\b${CASA_BET}\\b~10(?:devolucao|devolver|devolvid\\w|reembolso|ressarcimento|(?:saldo|saque|valor|dinheiro) (?:retid\\w|bloquead\\w|pres\\w|liberad\\w|a receber|disponivel|pendente))\\b`),
   jogo: X('\\b(?:tigrinho|fortune (?:tiger|ox|rabbit|mouse)|cassinos?|casinos?|slots?|apostas esportivas|casa de apostas|roleta|aviator|spaceman|jogo do (?:tigre|tigrinho|bicho|aviao|touro|coelho)|blaze|horario pagante|bug do|bet365|\\w+bet|bets?|bet\\d+)\\b', '\\b(?:aviaozinho|gale \\d|entrada confirmada|sinal confirmado|link da casa|bolao~8pctx)\\b'),
   lucro: X('\\b(?:lucr\\w+|rend(?:e|eu|imento|imentos|endo)|retorno|ganh(?:e|ar|os?|ando|ei)|dobr\\w+|triplic\\w+|multiplic\\w+|virou|vira|fatur(?:e|ar|ei|ou|ando|amos)|saca|saque|pagando|earn\\w*|profit\\w*|renda|dinheiro)\\b'),
   garantia: X('\\bgarantid\\w+\\b|\\bgarantia\\b|\\bguaranteed\\b', '\\bpctx~3(?:dia|semana|mes|acerto|hora|garantid\\w|lucro|legit\\w+|confiavel|segur\\w)\\b', '\\bsem risco\\b|\\brisco zero\\b|\\b100 legit\\w*\\b|\\bconfiave\\w+\\b', '\\btodo(?:s os)? dias?\\b', '\\bem (?:ate |menos de |apenas )?\\d+ ?(?:h|horas?|minutos?|min|dias?|segundos?)\\b', '\\bna hora\\b|\\bimediat\\w+\\b|\\bem segundos\\b', '\\bhorario (?:certo|pagante)\\b|\\bpagando (?:agora|muito|bem)\\b', '\\bquanto mais\\b~4(?:invest\\w+|mais)\\b', '\\bliberdade financeira\\b'),
@@ -156,6 +161,12 @@ export const FATOS = {
 
 /* ---------- como cada fato aparece na resposta: título, por quê, peso ---------- */
 export const SINAL = {
+  renda_dia: ['Promete renda por dia', 'Valor solto, sem explicar o trabalho. Pagam uns trocados no começo e depois pedem depósito.', 4],
+  vaga_remota: ['Oferece vaga que você não pediu', 'Horário livre e trabalho de qualquer lugar são a isca. Ninguém contrata sem conversar.', 3],
+  cripto: ['Fala de criptomoeda', 'É o assunto preferido de quem dá golpe: dinheiro que vai em cripto não volta.', 3],
+  contato_fora: ['Te leva pra outro aplicativo', 'Lá ninguém fiscaliza, e a conversa some depois do golpe.', 3],
+  convite: ['Quer que você entre, clique ou chame', 'Quem precisa que você faça alguma coisa logo é ele.', 2],
+  massa: ['Não usa o seu nome', 'É texto igual, disparado pra milhares de números.', 2],
   numero_novo: ['Diz que trocou de número', 'É a porta de entrada do falso parente. Quem troca de chip continua atendendo ligação.', 5],
   te_pago: ['Promete devolver logo', 'Hoje à noite, amanhã, segunda. É o que ele diz pra você não pensar duas vezes.', 3],
   banco_ruim: ['Inventa problema no app do banco', 'É a desculpa pra você pagar no lugar dele.', 3],
@@ -194,7 +205,8 @@ export const REGRAS = [
   { fam: 'cripto', n: 'certo', t: 'Quer levar a sua carteira de cripto', p: 'Quem tem as palavras de recuperação, ou a sua carteira conectada, tira tudo em segundos. Ninguém de verdade pede isso.', m: ['carteira_cripto'], se: f => f.carteira_cripto && !f.nao_passe && (f.cripto || leva(f) || f.convite || pede(f)) },
   { fam: 'cripto', n: 'certo', t: 'Convite de criptomoeda por mensagem', p: 'Corretora de verdade não chama por mensagem nem manda link de grupo. Você deposita, vê o saldo subir na tela e nunca consegue sacar.', m: ['cripto', 'convite'], se: f => f.cripto && (f.recado || f.massa) && !f.link.so_serio && (f.link.estranho || f.contato_fora || f.convite || f.massa || f.fone || f.pede_dinheiro || f.lucro_isca || f.instala || f.isca_ganho || f.premio || f.multiplica || f.gringa || (f.chama_fora && !f.casa)) },
   { fam: 'cripto', n: 'certo', t: 'Site de cripto que ninguém conhece', p: 'Não é nenhuma corretora conhecida. Site de cripto que chega por mensagem existe pra ficar com o seu depósito.', m: ['clica', 'convite'], se: f => f.link.tema === 'cripto' && !f.link.so_serio },
-  { fam: 'aposta', n: 'certo', t: 'Aposta sem autorização', p: 'Site de aposta autorizado no Brasil termina em .bet.br. Os outros não têm fiscalização: você deposita e não saca.', m: ['jogo', 'convite'], se: f => f.link.tema === 'aposta' },
+  { fam: 'aposta', n: 'certo', t: 'Falsa devolução de bet', p: 'O saldo das bets proibidas volta sozinho, pelo banco ou pela Caixa, na conta do seu CPF. Ninguém cobra taxa nem manda link pra liberar.', m: ['saldo_bet', 'taxa'], se: f => f.saldo_bet && !f.noticia2 && (f.link.tem || f.taxa || f.pede_dinheiro || f.pede_dados || f.pede_codigo || f.clica || f.liga || f.chama_fora || f.fone || f.contato_fora) },
+  { fam: 'aposta', n: 'certo', t: BET.titulo, p: BET.porque, m: ['jogo', 'convite'], se: f => f.link.tema === 'aposta' },
   /* vaga que cai do céu */
   { fam: 'emprego', n: 'certo', t: 'Vaga falsa', p: 'Empresa grande não contrata por mensagem de desconhecido. Começa com tarefa paga e termina com você depositando.', m: ['renda_dia', 'vaga_remota', 'marca_vaga', 'vaga'], se: f => !f.estacionamento && !f.casa && !(f.vaga_seria && !f.renda_dia && !f.contato_fora) && ((f.vaga_remota && (f.contato_fora || f.link.estranho || f.link.conversa || f.ganho_dia || f.renda_dia || f.fone || f.chama_fora || (f.convite && (f.marca_vaga || f.vaga || f.valor)) || (f.marca_vaga && !f.link.so_serio))) || (f.vaga && (f.contato_fora || f.renda_dia) && (f.convite || f.marca_vaga || f.valor || f.renda_dia))) },
   /* disparo em inglês ou espanhol pra quem mora aqui */
@@ -248,7 +260,7 @@ export const REGRAS = [
   { fam: 'investimento', n: 'certo', t: 'Falso investimento', p: 'Lucro garantido não existe. Os prints de ganho e os depoimentos são inventados.', m: ['lucro_isca', 'investe_isca', 'investe', 'garantia'], se: f => ((f.investe_isca && f.lucro_isca) || (f.investe && f.lucro_isca && (f.garantia || f.chama_fora || f.pede_dinheiro || f.link.estranho || f.pressa)) || (f.investe_isca && (f.chama_fora || f.pede_dinheiro || (f.valor && f.garantia))) || (f.depoimento && (f.investe || f.investe_isca) && (f.lucro_isca || f.garantia || f.lucro)) || f.depo) && !f.vaga_seria },
   { fam: 'investimento', n: 'certo', t: 'Papo de grupo de investimento', p: 'Depoimento, parabéns e “chama no privado” são combinados entre eles. O grupo inteiro costuma ser do golpista.', m: ['clube', 'investe'], se: f => f.clube && !f.vaga_seria && !f.link.so_serio && (f.lucro || f.contato_fora || f.convite || f.chama_fora || f.depoimento || f.valor || f.garantia || f.isca_ganho || /\bparabens\b|\bfeliz\w*\b|\bconfi\w+\b|\bmelhor\b|\bmaravilhos\w\b|\bdeus\b|\bsonhos?\b|\bsucesso\b/.test(f.n)) },
   { fam: 'investimento', n: 'quase', t: 'Convite pra ganhar dinheiro fácil', p: 'Grupo de “renda extra” que chama no privado quase sempre termina em depósito que não volta.', m: ['lucro_isca'], se: f => f.lucro_isca && (f.chama_fora || f.link.conversa || f.investe) && !f.vaga_seria && f.curto },
-  { fam: 'investimento', n: 'certo', t: 'Aposta com ganho prometido', p: 'Não existe horário que paga. Quem divulga ganha comissão em cima do que você perde.', m: ['jogo'], se: f => f.jogo && (f.lucro || f.garantia || f.clica || f.link.estranho || f.chama_fora || f.pede_dinheiro) && !/bilhete da (?:mega|loteria)|passagem/.test(f.n) },
+  { fam: 'investimento', n: 'certo', t: 'Aposta com ganho prometido', p: 'Não existe horário que paga. Quem divulga ganha comissão em cima do que você perde.', m: ['jogo'], se: f => f.jogo && !/\b(?:saquei|perdi|perdeu|apostei|parei|largu?ei|gastei|trabalh\w+|demitid\w|proibi\w+)\b/.test(f.n) && (f.lucro || f.garantia || f.clica || f.link.estranho || f.chama_fora || f.pede_dinheiro) && !/bilhete da (?:mega|loteria)|passagem/.test(f.n) },
   { fam: 'premio', n: 'certo', t: 'Falso prêmio', p: 'Ninguém ganha sorteio de que não participou. O clique, o cadastro ou a “taxa” é o golpe.', m: ['premio'], se: f => f.premio && !f.loteria && !f.so_app && !f.link.oficial && (leva(f) || pede(f) || f.repassa || f.taxa || f.paga_antes || f.pressa || f.pediu || f.pesquisa) },
   { fam: 'premio', n: 'quase', t: 'Prêmio que você não esperava', p: 'Ninguém ganha sorteio de que não participou.', m: ['premio', 'sorteio_estranho'], se: f => f.sorteio_estranho || (f.premio && !f.loteria && (f.eu || f.valor) && !f.so_app) },
 
@@ -282,6 +294,7 @@ export const REGRAS = [
   /* site que não engana quem confere */
   { fam: 'governo', n: 'certo', t: 'Falsa intimação', p: 'Processo de verdade se consulta no site do tribunal, que termina em .jus.br. Ninguém recebe intimação com link de outro site.', m: ['processo', 'ameaca'], se: f => f.link.estranho && /\b(?:processo|intimac\w+|judicial|mandado|tribunal|notificac\w+ extrajudicial|protesto|cartorio)\b/.test(f.n) && f.recado && !f.link.oficial && !/\bprocesso seletivo\b/.test(f.n) },
   { fam: 'site', n: 'quase', t: 'Te chama pra um site que ninguém conhece', p: 'O endereço não é de nenhuma empresa conhecida e a mensagem quer que você entre. É assim que a isca funciona.', m: ['convite', 'clica'], se: f => f.recado && f.link.estranho && (f.convite || f.clica || f.massa) && !f.casa && !f.miudo && !f.link.oficial },
+  { fam: 'site', n: 'certo', t: 'Site já denunciado', p: 'Outras pessoas já caíram nesse endereço, e ele entrou na lista de golpes.', m: [], se: f => f.link.denunciado },
   { fam: 'site', n: 'certo', t: 'O link leva pra um site falso', p: 'O endereço foi feito pra parecer outro.', m: [], se: f => f.link.falso },
   { fam: 'site', n: 'certo', t: 'Link suspeito com isca', p: 'Endereço estranho junto com pressa, promessa ou ameaça.', m: ['clica'], se: f => f.link.ruim && (f.pressa || f.ameaca || f.premio || f.beneficio && f.voce || f.pede_dados || f.pede_dinheiro || f.transacao || f.coisa_presa || f.seu_bloqueado || f.mande || (f.clica && (f.desconto || f.vaga || f.lucro_isca || f.emprestimo || f.problema || f.taxa))) },
 
@@ -303,7 +316,7 @@ export const REGRAS = [
   { fam: 'perfil', n: 'medio', t: 'Aviso de número novo', p: 'Pode ser verdade. Ligue pro número antigo antes de salvar.', m: ['numero_novo'], se: f => f.numero_novo },
   { fam: 'conversa', n: 'medio', t: 'Número desconhecido puxando conversa', p: 'Ainda não pediu nada. Muita vez é assim que começa.', m: ['numero_errado', 'puxa_papo'], se: f => f.numero_errado || f.puxa_papo },
   { fam: 'geral', n: 'medio', t: 'Manda você “regularizar” sem dizer o quê', p: 'Aviso de verdade diz qual é o problema e chega pelo canal oficial.', m: ['mande', 'seu_bloqueado'], se: f => f.mande && f.voce && f.curto && !f.so_app && !f.link.oficial },
-  { fam: 'investimento', n: 'quase', t: 'Divulgação de aposta', p: 'Quem manda “sinal” ganha comissão em cima do que você perde.', m: ['jogo'], se: f => f.jogo && f.recado && f.palavras < 40 },
+  { fam: 'investimento', n: 'quase', t: 'Divulgação de aposta', p: 'Quem manda “sinal” ganha comissão em cima do que você perde.', m: ['jogo'], se: f => f.jogo && f.recado && f.palavras < 40 && !f.casa && !/\b(?:saquei|perdi|perdeu|apostei|parei|largu?ei|gastei|trabalh\w+|demitid\w|proibi\w+|acabou|acabaram|viciad\w|vicio)\b/.test(f.n) },
   { fam: 'chantagem', n: 'quase', t: 'Insinua que tem algo contra você', p: 'Quase sempre não tem nada. Não responda e não pague.', m: ['intimo'], se: f => f.intimo && f.recado && f.palavras < 40 },
   { fam: 'conversa', n: 'medio', t: 'Elogio de quem você não conhece', p: 'Vira namoro ou amizade, depois pedido de dinheiro ou convite pra investir.', m: ['cantada'], se: f => f.cantada && f.recado },
   { fam: 'site', n: 'medio', t: 'Manda você clicar', p: 'Não clique sem saber de quem é o site.', m: ['clica'], se: f => f.clica && f.recado && f.palavras < 30 && !f.link.oficial && !f.link.so_serio && !f.so_app },
@@ -323,7 +336,7 @@ export const FAMILIA = {
   premio: ['Falso prêmio', 'Não clique e não pague taxa.', ['Não clique, não preencha seus dados e não pague taxa.', 'Procure a promoção no site oficial da empresa, digitando o endereço.', 'Não repasse pra ninguém. Bloqueie e denuncie.']],
   emprego: ['Falso emprego', 'Não deposite nada.', ['Não deposite nada pra receber. Emprego paga você, não o contrário.', 'Procure a vaga no site da empresa e confirme com o RH por telefone.', 'Não mande foto de documento nem selfie.']],
   cripto: ['Golpe de criptomoeda', 'Não entre e não deposite.', ['Não entre no grupo, não abra o link e não baixe nada.', 'Já conectou sua carteira ou digitou as 12 palavras? Passe o saldo pra outra carteira agora.', 'Bloqueie quem mandou e denuncie como spam.']],
-  aposta: ['Aposta ilegal', 'Não deposite.', ['Não se cadastre e não deposite.', 'Site autorizado termina em .bet.br. Confira o final do endereço.', 'Já depositou por Pix? Conteste agora no app do seu banco.']],
+  aposta: ['Aposta ilegal', 'Não deposite.', ['Não se cadastre e não deposite.', BET.passo, 'Já depositou por Pix? Conteste agora no app do seu banco.']],
   investimento: ['Falso investimento', 'Não mande dinheiro.', ['Não transfira, mesmo que mostrem prints de lucro.', 'Consulte a empresa no site da CVM: gov.br/cvm.', 'Saia do grupo e bloqueie quem convidou.']],
   emprestimo: ['Falso empréstimo', 'Não pague nada antes.', ['Não pague nada antes de receber.', 'Confira se a empresa existe na lista do Banco Central: bcb.gov.br.', 'Faça simulação só no app do seu banco.']],
   beneficio: ['Falso benefício', 'Não clique.', ['Não clique. Consulte no app Meu INSS, Caixa ou em gov.br.', 'Dinheiro esquecido, só em valoresareceber.bcb.gov.br. Ninguém entra em contato por ele.', 'Não informe a senha do gov.br.']],
@@ -343,7 +356,7 @@ export const FAMILIA = {
   conversa: ['Desconhecido puxando conversa', 'Não responda.', ['Não responda. Bloqueie o número.', 'Se já respondeu, não conte onde mora, trabalha nem quanto ganha.', 'Falou em investimento ou pediu dinheiro? Pare na hora.']],
   cura: ['Falso remédio', 'Não compre.', ['Não compre e não tome.', 'Procure o nome do produto no site da Anvisa.', 'Continue o tratamento que seu médico passou.']],
   milagre: ['Falso milagre', 'Não pague.', ['Não mande dinheiro, foto nem nome de ninguém.', 'Bloqueie. Se vier ameaça depois, é parte do golpe.', 'Já pagou? Avise o banco e registre ocorrência.']],
-  ilegal: ['Oferta ilegal', 'Não entre nessa.', ['Não mande dinheiro nem documento.', 'Nome sujo? Negocie de graça no app da Serasa ou no Desenrola.', 'Bloqueie e denuncie o contato.']],
+  ilegal: ['Oferta ilegal', 'Não entre nessa.', ['Não mande dinheiro nem documento.', 'Nome sujo? Negocie de graça no app da Serasa ou direto com quem você deve.', 'Bloqueie e denuncie o contato.']],
   dados: ['Roubo de dados', 'Não mande seus dados.', ['Não mande número de cartão, CPF, foto de documento nem selfie.', 'Já mandou o cartão? Bloqueie no app do banco agora.', 'Já mandou documento? Veja em registrato.bcb.gov.br se abriram conta no seu nome.']],
   chefe: ['Falso chefe', 'Não compre e não mande código.', ['Ligue pro seu chefe no número de sempre.', 'Não compre cartão-presente nem faça Pix por mensagem.', 'Avise os colegas: o mesmo contato deve estar chamando todo mundo.']],
   site: ['Site falso', 'Não abra.', ['Não abra e não digite nada nele.', 'Digite você mesmo o endereço oficial no navegador.', 'Se já colocou senha ou cartão, troque a senha e bloqueie o cartão agora.']],

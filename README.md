@@ -11,6 +11,8 @@ Cole a mensagem, o link, o boleto ou o Pix, ou mande o print. A resposta sai na 
 - Quando a mensagem sozinha não decide, faz uma pergunta e a resposta decide.
 - Lê o texto do print, o QR code do Pix e o código de barras do boleto.
 - Refaz a conta dos dígitos do boleto e do Pix e mostra quem recebe.
+- Já vem com 695 mil endereços denunciados, 742 mil sites que o Brasil abre e 1.822 endereços oficiais conferidos. A consulta é dentro do aparelho.
+- Tem um faro próprio pra endereço que ainda ninguém denunciou.
 - Tem o passo a passo pra quem já caiu, com os canais oficiais.
 - No Android instalado, recebe mensagem e print pelo botão Compartilhar.
 
@@ -30,7 +32,12 @@ Site estático, sem etapa de montagem: é só publicar a pasta.
 | `js/texto.js` | Deixa o texto num jeito só: acento, abreviação, erro, letra trocada |
 | `js/golpes.js` | Os fatos, as regras e os passos de cada golpe |
 | `js/links.js` | Confere endereços |
-| `js/vistoria.js` | A vistoria: até 28 testes próprios no link e no texto, com placar |
+| `js/oficiais.js` | O endereço de verdade de 391 marcas e mais mil sites sérios |
+| `js/base.js` | Consulta a lista de denunciados e de visitados |
+| `js/faro.js` | O modelo que desconfia do nome do endereço |
+| `js/gratis.js` | Onde qualquer um cria página de graça |
+| `js/datas.js` | O que muda com o tempo, como a proibição das bets |
+| `js/vistoria.js` | A vistoria: até 31 testes próprios no link e no texto, com placar |
 | `js/duvidas.js` | As perguntas que decidem |
 | `js/boleto.js` | Confere e lê o boleto |
 | `js/leitor.js` | Lê print, QR code e código de barras |
@@ -39,6 +46,21 @@ Site estático, sem etapa de montagem: é só publicar a pasta.
 | `js/placa.js` | A placa em 3D |
 
 Testes do motor: `npm run teste`.
+
+### A lista e o faro
+
+`python3 base/monta.py <pasta> baixa` baixa as listas abertas, tira os sites sérios e gera os arquivos de `base/`. `python3 base/faro/faro.py` treina o faro de novo.
+
+O faro nunca viu os endereços da prova. Resultado no corte usado pelo app:
+
+| Prova | Quantos | Acusados |
+| --- | --- | --- |
+| Sites .br de verdade | 37.859 | 0 |
+| Outros sites que o Brasil abre | 34.736 | 0,04% |
+| Endereços de golpe, das mesmas fontes do treino | 69 mil | 43% |
+| Endereços de golpe de fontes que ele nunca viu | 16 mil | 3% |
+
+Ou seja: ele quase não acusa à toa, mas não pega tudo. Por isso é um teste entre os 31, e não a resposta sozinho.
 
 ### Como foi conferido
 

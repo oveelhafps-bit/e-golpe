@@ -52,7 +52,7 @@
 
 .bloco { background: #fff; border-radius: 20px; padding: 20px 18px; } .folha-r h3 { font-size: 27px; margin-bottom: 14px; padding-top: 2px; } .bloco > p { font-size: 17px; }
 .sinais { list-style: none; display: grid; gap: 18px; } .sinais li { display: grid; grid-template-columns: 34px 1fr; gap: 13px; perspective: 300px; }
-.sinais b, .ver { font-weight: 800; font-size: 19px; line-height: 1.2; } .ver { border: 0; background: none; padding: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--amarelo); text-decoration-thickness: 4px; text-underline-offset: 4px; position: relative; } .ver::after { content: ""; position: absolute; inset: -12px 0; }
+.sinais b, .ver { font-weight: 800; font-size: 19px; line-height: 1.2; } .ver { border: 0; background: none; padding: 5px 0; margin: -5px 0; text-align: left; text-decoration: underline; text-decoration-color: var(--amarelo); text-decoration-thickness: 4px; text-underline-offset: 4px; position: relative; } .ver::after { content: ""; position: absolute; inset: -12px 0; }
 .sinais p { margin-top: 4px; font-size: 16.500px; line-height: 1.42; color: #343b3f; }
 .minip { width: 32px; height: 32px; margin-top: -3px; display: block; background: var(--c); position: relative; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .minip::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 17px; line-height: 1; padding-top: 3px; }
 .f1 { --c: var(--amarelo); } .f2 { --c: var(--laranja); } .f3 { --c: var(--vermelho); color: #fff; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }

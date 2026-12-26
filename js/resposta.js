@@ -4,6 +4,7 @@ import { nomeFamilia, ordemDe, passosDe, escondeChave, reais } from './motor.js'
 import { duvidaDe, O_QUE } from './duvidas.js';
 import { escolheCaso } from './socorro.js';
 import { cartaoVistoria } from './vistoria.js';
+import { cartaz } from './cartaz.js';
 
 const ENDERECO = 'https://oveelhafps-bit.github.io/e-golpe/';
 export const placaDe = r => r.nivel === 'alto' ? 'pare' : r.nivel === 'medio' || (r.nivel === 'confere' && r.tipo !== 'link') ? 'atencao' : 'siga';
@@ -17,6 +18,7 @@ export function titulo(r) {
   if (r.nivel === 'alto') return [r.certeza === 'quase' ? 'Quase certeza que é golpe.' : 'É golpe.', r.familia === 'geral' ? ordemDe('geral') : `${nomeFamilia(r.familia)}.\n${ordemDe(r.familia)}`];
   if (r.tipo === 'link') {
     const l = r.link; if (r.nivel === 'confere') return [l.oficial === 'um banco' ? 'É site de banco.' : l.oficial === 'Governo' ? 'É site do governo.' : `É o site oficial. ${l.oficial}.`, 'Pode abrir. Só confira se o endereço continua esse depois que carregar.'];
+    if (r.nivel === 'baixo' && l.popular) return ['Não achei nada de errado.', 'Muita gente no Brasil abre esse site. Mesmo assim, confira o endereço antes de pagar.'];
     if (r.nivel === 'baixo') return ['Site conhecido.', 'Pode abrir. Se pedir senha ou cartão, pare e confira de novo.'];
     return l.conversa ? ['Leva pra uma conversa.', 'O link é do aplicativo, mas do outro lado pode ser qualquer pessoa.'] : l.curto ? ['Esse link esconde o site.', 'Não dá pra saber aonde ele leva. Me diga como ele chegou.'] : ['Não conheço esse site.', 'Me diga como ele chegou que eu te respondo.'];
   }
@@ -28,7 +30,7 @@ export function titulo(r) {
 }
 
 // a mensagem, com cada sinal pintado de amarelo
-function prova(r) {
+export function prova(r) {
   const cx = el('p.texto-prova'), S = (r.sinais || []).filter(s => s.i != null && s.f > s.i), pontos = [...new Set([0, r.texto?.length || 0, ...S.flatMap(s => [s.i, s.f])])].sort((a, b) => a - b), t = (r.texto || '').replace(/R\$ (?=\d)/g, 'R$\u00a0');
   for (let k = 0; k < pontos.length - 1; k++) { const a = pontos[k], b = pontos[k + 1], dono = S.findIndex(s => s.i <= a && s.f >= b), p = t.slice(a, b); if (dono < 0) cx.append(p); else { const u = cx.lastChild; if (u?.dataset?.s === String(dono)) u.append(p); else cx.append(el('mark', { 'data-s': dono }, p)); } }
   return cx;
@@ -53,9 +55,15 @@ export function monta(r, { foto, refaz, corrige }) {
   /* saídas */
   const msg = resumo(r, t);
   blocos.push(el('div.saidas', {},
-    r.nivel === 'alto' && el('a.bt', { href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, ic('zap'), 'Avisar alguém'),
+    r.nivel === 'alto' && avisa(r, t, s, msg),
     el('button.bt', { class: r.nivel === 'baixo' || r.nivel === 'siga' || (r.nivel === 'confere' && r.tipo === 'link') ? '' : 'branco', onclick: refaz }, ic('lupa'), 'Conferir outra'), r.nivel === 'alto' || r.nivel === 'medio' ? el('button.bt.perigo', { onclick: () => escolheCaso() }, ic('alerta'), 'Já cliquei ou paguei') : el('button.link.ja', { onclick: () => escolheCaso() }, 'Já cliquei ou paguei')));
   cx.replaceChildren(...blocos); const fita = $('.fita', cx); if (fita) anima(fita, { x: '-125%' }, { duration: 0 }); return cx;
+}
+// avisar vai com a imagem da placa; onde o aparelho não deixa, vai o texto pelo WhatsApp
+function avisa(r, t, s, msg) {
+  const zap = 'https://wa.me/?text=' + encodeURIComponent(msg), a = el('a.bt', { href: zap, target: '_blank', rel: 'noopener' }, ic('zap'), 'Avisar alguém'); if (!navigator.canShare) return a; let img = null;
+  setTimeout(() => cartaz(r, t, s).then(b => { const f = b && new File([b], 'e-golpe.jpg', { type: 'image/jpeg' }); if (f && navigator.canShare({ files: [f] })) img = f; }).catch(() => {}), 2600);
+  a.onclick = e => { if (!img) return; e.preventDefault(); navigator.share({ files: [img], text: msg }).catch(x => { if (x?.name !== 'AbortError') open(zap, '_blank', 'noopener'); }); }; return a;
 }
 const rota = (t, passos) => el('section.rota', {}, el('h3', {}, t), el('ol', {}, passos.map(p => el('li', {}, p))));
 function resumo(r, t) { const s = (r.sinais || []).slice(0, 3).map(x => '• ' + x.titulo).join('\n'), alvo = r.tipo === 'boleto' ? 'um boleto' : r.tipo === 'pix' ? 'um Pix' : r.tipo === 'link' ? 'um link' : 'uma mensagem'; return `Conferi ${alvo} que chegou aqui e o resultado foi: ${t}\n${s ? s + '\n' : ''}\nSe chegar aí também, não clique e não pague. Dá pra conferir aqui: ${ENDERECO}`; }
@@ -94,7 +102,7 @@ function pix(r, corrige) {
 
 /* ---------- a varredura e a chegada da resposta ---------- */
 export async function varre() { // o farol passa e vai pintando o que é suspeito
-  const p = $('#folha-r .prova'); if (!p) return espera(500); const f = $('.feixe', p), M = $$('mark', p), H = p.offsetHeight, D = Math.min(1.7, .8 + H / 700);
+  const p = $('#folha-r .prova'); if (!p) return espera(500); const f = $('.feixe', p), M = $$('mark', p), H = p.offsetHeight, D = Math.min(1.3, .55 + H / 900);
   anima(M, { backgroundSize: '0% 100%' }, { duration: 0 }); anima(f, { y: [-140, H + 40], opacity: [0, 1, 1, 0] }, { duration: D, ease: 'linear' });
   M.forEach(m => anima(m, { backgroundSize: ['0% 100%', '100% 100%'] }, { duration: .28, delay: calmo ? 0 : D * Math.min(1, Math.max(0, (m.offsetTop + 60) / (H + 180))) })); await espera(D * 1000 + 60);
 }

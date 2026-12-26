@@ -1,6 +1,6 @@
 // É golpe?: cola, confere e a placa responde.
 import { $, $$, el, poeIcones, anima, depois, calmo, espera, stagger, MOLA, PULO, SAI, toque, aviso, instalar } from './ui.js';
-import { analisa } from './motor.js';
+import { analisa, abreListas, precisaDeListas } from './motor.js';
 import * as resp from './resposta.js';
 import { EXEMPLOS } from './exemplos.js';
 
@@ -52,13 +52,15 @@ resposta.addEventListener('scroll', () => topo.classList.toggle('cheio', respost
 /* ===================== conferir ===================== */
 async function confere(texto, { foto, tipoLido, estranho, quem } = {}) {
   texto = (texto || '').trim(); if (!texto) { campo.focus(); return aviso('Cole a mensagem, o link, o boleto ou o Pix. Ou mande o print.'); }
-  campo.blur(); toque(15); const v = ++vez; fotoAtual = foto || null; const r = analisa(texto, new Date(), { estranho, quem }), op = { foto, refaz: () => sair(), corrige: () => sair(texto) };
+  campo.blur(); toque(15); const v = ++vez; fotoAtual = foto || null;
+  if (precisaDeListas(texto)) { const botao = $('.bt', caixa), dizia = botao?.innerHTML, avisa = setTimeout(() => { if (botao) { botao.classList.add('abrindo'); botao.textContent = 'Abrindo a lista…'; } }, 250); await Promise.race([abreListas(), espera(9000)]); clearTimeout(avisa); if (botao) { botao.classList.remove('abrindo'); botao.innerHTML = dizia; } if (v !== vez) return; }
+  const r = analisa(texto, new Date(), { estranho, quem }), op = { foto, refaz: () => sair(), corrige: () => sair(texto) };
   app.dataset.nivel = 'lendo'; resp.monta(r, op); anima($('.veredito'), { y: [-60, 0], opacity: [0, 1] }, { type: 'spring', stiffness: 170, damping: 16, delay: .12 }); const [t, s] = resp.titulo(r); vt.textContent = 'Conferindo…'; vs.textContent = ''; anima([...folha.children].filter(x => !x.classList.contains('prova')), { opacity: 0 }, { duration: 0 }); muda('resposta'); embala();
-  const pv = $('.prova', folha); if (pv && !tipoLido) anima(pv, { opacity: [0, 1], y: [90, 0], rotate: [2.5, 0] }, { ...MOLA, delay: .1 }); await espera(260); await resp.varre(); if (v !== vez) return;
+  const pv = $('.prova', folha); if (pv && !tipoLido) anima(pv, { opacity: [0, 1], y: [90, 0], rotate: [2.5, 0] }, { ...MOLA, delay: .1 }); await espera(180); await resp.varre(); if (v !== vez) return;
   mostra(r, t, s, v);
 }
 async function mostra(r, t, s, v) {
-  giraAte(resp.placaDe(r), 1); await espera(560); if (v !== vez) return; app.dataset.nivel = resp.placaDe(r) === 'atencao' ? 'medio' : r.nivel; $('.veredito').classList.toggle('grito', t.length < 13); toque(r.nivel === 'alto' ? [40, 60, 40, 60, 90] : 25);
+  giraAte(resp.placaDe(r), 1); await espera(430); if (v !== vez) return; app.dataset.nivel = resp.placaDe(r) === 'atencao' ? 'medio' : r.nivel; $('.veredito').classList.toggle('grito', t.length < 13); toque(r.nivel === 'alto' ? [40, 60, 40, 60, 90] : 25);
   vt.textContent = t; vs.textContent = s; anima($('.veredito'), { rotateX: [88, 0], scale: [.92, 1] }, { type: 'spring', stiffness: 210, damping: 13 }); anima(vt, { scale: [.8, 1] }, PULO); resp.chega(); vt.focus({ preventScroll: true });
 }
 resp.aoRecusar(async r => { const v = ++vez; resposta.scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); embala(); await espera(500); if (v !== vez) return; resp.monta(r, { refaz: () => sair(), corrige: () => sair(r.texto) }); const [t, s] = resp.titulo(r); vt.textContent = ''; vs.textContent = ''; mostra(r, t, s, v); });
@@ -106,3 +108,5 @@ document.fonts?.ready.then(() => { if (placa && !noPalco) anima(placa.e, pose(),
   if (u.has('recebido')) try { const c = await caches.open('e-golpe-recebido'), i = await c.match('imagem'), x = await c.match('texto'); await caches.delete('e-golpe-recebido'); if (i) { const b = await i.blob(); return lePrint(new File([b], 'print', { type: b.type || 'image/png' })); } if (x) t = await x.text(); } catch {}
   if (t) confere(t);
 })();
+// com a página parada, já vai baixando as listas pra resposta sair na hora
+if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => abreListas()), 1800);

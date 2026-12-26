@@ -67,20 +67,38 @@
     <div class="preso">
       <div class="palco-placa" aria-hidden="true"></div>
       <div class="textos">
-        <h2 id="placas-t">A placa responde.</h2>
-        <div class="t" data-k="pare"><h3>É golpe.</h3><p>Tem isca e tem pedido: assusta ou promete, e logo quer dinheiro, código, dado ou clique. Ele diz qual golpe é e o que fazer agora.</p></div>
-        <div class="t" data-k="atencao"><h3>Pode ser</h3><p>Falta uma informação que só você tem. Ele faz uma pergunta, você toca na resposta e a placa vira.</p></div>
-        <div class="t" data-k="siga"><h3>Não parece</h3><p>Não pede nada e não imita ninguém. Se depois vier pedido de dinheiro ou código, confira de novo.</p></div>
+        <div class="abre-t"><h2 id="placas-t">A placa responde.</h2><p>Cole a mensagem ou mande o print. Em dois segundos ela vira e diz o que é.</p></div>
+        <div class="t" data-k="pare"><p class="balao">Temos novos projetos de <mark>criptomoeda</mark>! <mark>Junte-se ao nosso grupo</mark>: <mark>suo.yt/pX8uqsi</mark></p><h3>É golpe.</h3><p>Tem isca e tem pedido: assusta ou promete, e logo quer dinheiro, código, dado ou clique. Ele diz qual golpe é e o que fazer agora.</p></div>
+        <div class="t" data-k="atencao"><p class="balao">Oi, tudo bem? <mark>Consegue me emprestar 500</mark> até sexta?</p><h3>Pode ser</h3><p>Falta uma informação que só você tem. Ele faz uma pergunta, você toca na resposta e a placa vira.</p></div>
+        <div class="t" data-k="siga"><p class="balao">Chego às 8. Compra pão na volta?</p><h3>Não parece</h3><p>Não pede nada e não imita ninguém. Se depois vier pedido de dinheiro ou código, confira de novo.</p></div>
       </div>
     </div>
   </section>
 
   <div class="estrada" aria-hidden="true"></div>
 
+  <section id="vist" class="faixa amarela" aria-labelledby="vist-t">
+    <div class="miolo dois">
+      <div><h2 id="vist-t">Todo link passa na vistoria.</h2><p class="gr">São até 31 testes, um por um, dentro do seu celular. Ele diz se o endereço já foi denunciado, de que país é, se esconde o destino e se imita alguém. O site nunca é aberto.</p>
+        <form id="testa"><input id="testa-c" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole um link aqui" aria-label="Link pra vistoriar"><button class="bt escuro" type="submit">Vistoriar</button></form>
+        <div class="fichas-l" role="group" aria-label="Links de exemplo"></div></div>
+      <div id="palco-v"></div>
+    </div>
+  </section>
+
+  <section id="lista" class="faixa escura" aria-labelledby="lista-t">
+    <div class="miolo">
+      <h2 id="lista-t">A lista de golpe já vem dentro.</h2>
+      <p class="gr">Ele sabe de cor quais endereços foram denunciados e quais são de verdade. Não pergunta pra site nenhum, e funciona até sem internet.</p>
+      <div class="painel" role="img" aria-label="Mais de 695 mil endereços já denunciados, 742 mil sites que o Brasil abre e 1.800 endereços oficiais conferidos"><div><b data-n="695786">695.786</b><span>endereços já denunciados</span></div><div><b data-n="742274">742.274</b><span>sites que o Brasil abre</span></div><div><b data-n="1822">1.822</b><span>endereços oficiais conferidos</span></div></div>
+    </div>
+    <div class="esteira" aria-hidden="true"><i class="luz"></i><div class="fila"></div></div>
+  </section>
+
   <section id="golpes" class="faixa clara" aria-labelledby="golpes-t">
     <div class="miolo">
       <h2 id="golpes-t">Os que mais chegam no celular.</h2>
-      <p class="gr">Toque em um pra ver como ele aparece e o que entrega.</p>
+      <p class="gr">Uma caixa de entrada só de golpe. Abra um pra ver o que entrega.</p>
       <div id="lista-golpes"></div>
     </div>
   </section>
@@ -110,7 +128,8 @@
       <h2 id="duvidas-t">Perguntas rápidas</h2>
       <details><summary>Deu OK. Posso confiar?</summary><p>Quer dizer que a mensagem não pede nada perigoso. Golpe costuma vir em partes, então se a conversa mudar e aparecer dinheiro, senha, código ou link, confira de novo.</p></details>
       <details><summary>Como ele decide?</summary><p>Ele olha duas coisas: o que a mensagem pede (dinheiro, senha, código, dado, clique) e qual é a isca (susto, prêmio, pena, pressa). Conhece mais de 30 tipos de golpe e foi conferido com milhares de mensagens reais, de bases públicas brasileiras. No boleto e no Pix, refaz a conta dos números e mostra quem recebe.</p></details>
-      <details><summary>Como funciona a vistoria do link?</summary><p>São até 28 testes nossos: quem é o dono do endereço, de que país ele é, se imita alguma marca, se esconde o destino, se tem palavra de isca, se a mensagem foi disparada em massa. Tudo roda no seu celular. O site suspeito nunca é aberto e o endereço não é mandado pra ninguém.</p></details>
+      <details><summary>Como funciona a vistoria do link?</summary><p>São até 31 testes nossos: se já foi denunciado, quem é o dono do endereço, de que país ele é, se muita gente abre, se imita alguma marca, se esconde o destino, se tem palavra de isca, se a mensagem foi disparada em massa. Tudo roda no seu celular. O site suspeito nunca é aberto e o endereço não é mandado pra ninguém.</p></details>
+      <details><summary>De onde vem a lista de golpes?</summary><p>De listas públicas e abertas de endereços denunciados no mundo todo, e da lista dos sites mais abertos no Brasil. Juntei, tirei os sites sérios que entraram por engano e compactei em 4 MB, que o seu celular baixa uma vez. A lista é de 26 de dezembro de 2026. Pra golpe mais novo que isso, ele tem um faro próprio, treinado com esses mesmos endereços.</p></details>
       <details><summary>O print funciona mesmo?</summary><p>Funciona. Ele lê o texto do print, o QR code do Pix e o código de barras do boleto. Na primeira vez baixa o leitor, uns 4 MB, então é melhor estar no Wi-Fi. Depois funciona até sem internet.</p></details>
       <details><summary>E se ele errar?</summary><p>Pode acontecer, nenhuma ferramenta acerta tudo. Use como uma segunda opinião e, na dúvida, não pague. Conta verdadeira pode esperar uma ligação.</p></details>
       <details><summary>Quanto custa?</summary><p>Nada. Sem plano, sem anúncio e sem limite de uso.</p></details>
@@ -124,7 +143,7 @@
   <div class="miolo rodape">
     <p class="nome" aria-hidden="true">Na dúvida, pare.</p>
     <nav aria-label="Outros sites"><p>Do mesmo criador</p><a href="https://oveelhafps-bit.github.io/fala-que-eu-resolvo/"><b>Fala que eu resolvo</b><span>Fale tudo embolado, receba separado e pronto</span></a><a href="https://oveelhafps-bit.github.io/janta/"><b>Janta</b><span>Três opções com o que tem na geladeira</span></a></nav>
-    <p class="fino">Feito por oveelhagod. Mensagens de teste: <a href="https://github.com/ManoelVictorD/golpes-texto" rel="noopener">golpes-texto</a>, <a href="https://github.com/WebMeireSantos/dataset-golpes-telegram-tcc" rel="noopener">golpes no Telegram</a> e <a href="https://github.com/jmmfilho/sec-fraudimabr" rel="noopener">FraudWhatsApp.Br</a>. Tipos de golpe segundo a <a href="https://www.gov.br/mj/pt-br/assuntos/alianca-nacional-de-combate-a-fraudes-bancarias-digitais/glossario_final_iniciativa_1-8_v10.pdf" rel="noopener">cartilha do Ministério da Justiça</a>, e regras do Pix segundo o <a href="https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Guia_MED.pdf" rel="noopener">guia do Banco Central</a>. Este site não é do governo nem de nenhum banco. As marcas citadas são dos seus donos.</p>
+    <p class="fino">Feito por oveelhagod. Lista de golpes juntada de <a href="https://github.com/Phishing-Database/Phishing.Database" rel="noopener">Phishing.Database</a>, <a href="https://github.com/MetaMask/eth-phishing-detect" rel="noopener">MetaMask</a>, <a href="https://github.com/elliotwutingfeng/GlobalAntiScamOrg-blocklist" rel="noopener">Global Anti-Scam</a> e outras, e sites mais abertos segundo o <a href="https://developer.chrome.com/docs/crux/methodology" rel="noopener">Chrome UX Report</a>, do Google, CC BY 4.0. Mensagens de teste: <a href="https://github.com/ManoelVictorD/golpes-texto" rel="noopener">golpes-texto</a>, <a href="https://github.com/WebMeireSantos/dataset-golpes-telegram-tcc" rel="noopener">golpes no Telegram</a> e <a href="https://github.com/jmmfilho/sec-fraudimabr" rel="noopener">FraudWhatsApp.Br</a>. Tipos de golpe segundo a <a href="https://www.gov.br/mj/pt-br/assuntos/alianca-nacional-de-combate-a-fraudes-bancarias-digitais/glossario_final_iniciativa_1-8_v10.pdf" rel="noopener">cartilha do Ministério da Justiça</a>, e regras do Pix segundo o <a href="https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Guia_MED.pdf" rel="noopener">guia do Banco Central</a>. Este site não é do governo nem de nenhum banco. As marcas citadas são dos seus donos.</p>
   </div>
 </footer>
 

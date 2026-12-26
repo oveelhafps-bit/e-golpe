@@ -90,4 +90,13 @@ for (const [f, min] of [['golpes.txt', .95], ['golpes-2.txt', .95], ['golpes-3.t
 // o OK se conquista: com site desconhecido, cripto ou vaga, nunca sai verde
 { const [a, b] = conta2('golpes-3.txt', r => r !== 'baixo'); t('nenhum golpe sai com OK', a === b, `${a} de ${b}`); }
 for (const f of ['normais.txt', 'normais-2.txt', 'normais-3.txt']) { const [a, b] = conta2(f, r => r !== 'alto'); t(`não acusa ${f}`, a === b, `${a} de ${b}`); }
+/* endereços: os falsos precisam ser acusados e os sérios não, com a lista e o faro ligados */
+import { poeBase, procura } from '../js/base.js'; import { poeFaro } from '../js/faro.js';
+const B = new URL('../base/', import.meta.url), le = n => new Uint8Array(fs.readFileSync(new URL(n, B))), info = JSON.parse(fs.readFileSync(new URL('base.json', B))); poeBase(info, le(info.denuncias.arquivo), le(info.visitados.arquivo)); poeFaro(le('faro-1.bin').buffer.slice(0));
+const lista = n => fs.readFileSync(new URL('frases/' + n, import.meta.url), 'utf8').trim().split(/\s+/), acusa = h => olhaLink('https://' + h + '/')?.sinais.find(s => s.peso >= 5);
+{ const L = lista('enderecos-falsos.txt'), F = L.filter(h => !acusa(h)); t(`endereços falsos: ${L.length - F.length} de ${L.length}`, F.length <= 7, F.join(' ')); }
+{ const L = lista('enderecos-serios.txt'), F = L.filter(acusa).map(h => h + ' (' + acusa(h).titulo + ')'); t(`endereços sérios sem acusação: ${L.length - F.length} de ${L.length}`, !F.length, F.join(', ')); }
+t('lista: visitados', procura('correios.com.br').visita > 0 && !procura('correios.com.br').tipo); t('lista: endereço inventado não aparece', !procura('zzq-nao-existe-83jd.com.br').tipo && !procura('zzq-nao-existe-83jd.com.br').visita);
+t('bet .bet.br está proibida', analisa('https://www.betano.bet.br', HOJE).nivel === 'alto'); t('taxa pra liberar saldo de bet', analisa('Seu saldo na bet foi bloqueado. Pague a taxa de liberação de R$ 89 e receba hoje', HOJE).nivel === 'alto'); t('conversa sobre bet', analisa('perdi 300 reais no tigrinho ontem, nunca mais', HOJE).nivel !== 'alto');
+
 console.log(`${ok}/${n} verificações de golpe`); if (ok < n) process.exitCode = 1;
