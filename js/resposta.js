@@ -21,6 +21,7 @@ export function titulo(r) {
   }
   if (r.familia === 'codigo') return ['Esse código é só seu.', 'Não passe pra ninguém, nem pra quem diz ser do suporte.'];
   if (r.familia === 'curta') return ['Só isso não dá pra saber.', 'Cole mais da conversa, ou responda aqui embaixo.'];
+  if (r.nivel === 'medio' && r.familia === 'site') return ['Não clique ainda.', 'Não conheço esse site. Responda uma pergunta que eu te digo.'];
   if (r.nivel === 'medio') return ['Pode ser golpe.', 'Responda uma pergunta que eu te digo.'];
   return ['Não parece golpe.', r.pede ? 'Parece conversa normal. Se for dinheiro, confirme por ligação.' : 'Não vi pedido de dinheiro, senha, código nem clique.'];
 }

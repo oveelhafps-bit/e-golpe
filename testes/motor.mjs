@@ -86,6 +86,8 @@ t('link oficial x falso', olhaLink('https://www.bb.com.br').oficial === 'Banco d
 /* as frases: golpe tem que ser acusado, conversa normal não pode. Escritas em rodadas, cada uma sem olhar as regras da anterior */
 const frases = f => fs.readFileSync(new URL('./frases/' + f, import.meta.url), 'utf8').split('\n').filter(l => l && l[0] !== '#');
 const conta2 = (f, quer) => { const L = frases(f), R = L.map(m => analisa(m, HOJE).nivel), certos = R.filter(quer).length; if (ver) L.forEach((m, i) => quer(R[i]) || console.log('      ', R[i], m.slice(0, 110))); return [certos, L.length]; };
-for (const [f, min] of [['golpes.txt', .95], ['golpes-2.txt', .95], ['contos.txt', 1]]) { const [a, b] = conta2(f, r => r === 'alto'); t(`acusa ${f}`, a / b >= min, `${a} de ${b}`); }
-for (const f of ['normais.txt', 'normais-2.txt']) { const [a, b] = conta2(f, r => r !== 'alto'); t(`não acusa ${f}`, a === b, `${a} de ${b}`); }
+for (const [f, min] of [['golpes.txt', .95], ['golpes-2.txt', .95], ['golpes-3.txt', .97], ['contos.txt', 1]]) { const [a, b] = conta2(f, r => r === 'alto'); t(`acusa ${f}`, a / b >= min, `${a} de ${b}`); }
+// o OK se conquista: com site desconhecido, cripto ou vaga, nunca sai verde
+{ const [a, b] = conta2('golpes-3.txt', r => r !== 'baixo'); t('nenhum golpe sai com OK', a === b, `${a} de ${b}`); }
+for (const f of ['normais.txt', 'normais-2.txt', 'normais-3.txt']) { const [a, b] = conta2(f, r => r !== 'alto'); t(`não acusa ${f}`, a === b, `${a} de ${b}`); }
 console.log(`${ok}/${n} verificações de golpe`); if (ok < n) process.exitCode = 1;

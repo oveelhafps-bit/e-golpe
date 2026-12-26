@@ -50,9 +50,9 @@ $('#fechar').onclick = () => sair(); addEventListener('keydown', e => { if (e.ke
 resposta.addEventListener('scroll', () => topo.classList.toggle('cheio', resposta.scrollTop > 60), { passive: true });
 
 /* ===================== conferir ===================== */
-async function confere(texto, { foto, tipoLido, estranho } = {}) {
+async function confere(texto, { foto, tipoLido, estranho, quem } = {}) {
   texto = (texto || '').trim(); if (!texto) { campo.focus(); return aviso('Cole a mensagem, o link, o boleto ou o Pix. Ou mande o print.'); }
-  campo.blur(); toque(15); const v = ++vez; fotoAtual = foto || null; const r = analisa(texto, new Date(), { estranho }), op = { foto, refaz: () => sair(), corrige: () => sair(texto) };
+  campo.blur(); toque(15); const v = ++vez; fotoAtual = foto || null; const r = analisa(texto, new Date(), { estranho, quem }), op = { foto, refaz: () => sair(), corrige: () => sair(texto) };
   app.dataset.nivel = 'lendo'; resp.monta(r, op); anima($('.veredito'), { y: [-60, 0], opacity: [0, 1] }, { type: 'spring', stiffness: 170, damping: 16, delay: .12 }); const [t, s] = resp.titulo(r); vt.textContent = 'Conferindo…'; vs.textContent = ''; anima([...folha.children].filter(x => !x.classList.contains('prova')), { opacity: 0 }, { duration: 0 }); muda('resposta'); embala();
   const pv = $('.prova', folha); if (pv && !tipoLido) anima(pv, { opacity: [0, 1], y: [90, 0], rotate: [2.5, 0] }, { ...MOLA, delay: .1 }); await espera(260); await resp.varre(); if (v !== vez) return;
   mostra(r, t, s, v);
@@ -72,7 +72,7 @@ async function lePrint(arq) {
   let r = null; try { const { lePrint } = await import('./leitor.js'); r = await lePrint(arq, p => { if (v !== vez) return; vs.textContent = p < 0 ? 'Preparando o leitor. Na primeira vez demora um pouco mais.' : `${Math.round(p * 100)}% lido`; if (p >= 0) barra.style.transform = `scaleX(${p})`; }); } catch (e) { console.error(e); }
   vai?.stop?.(); if (v !== vez) return; if (!r) { sair(); return aviso('Não consegui abrir o leitor. Confira a internet, ou copie o texto e cole.'); }
   if (r.texto.replace(/\s/g, '').length < 6) { sair(); return aviso('Não achei texto nessa imagem. Tente um print mais nítido, ou cole o texto.'); }
-  confere(r.texto, { foto, tipoLido: r.tipo, estranho: r.estranho });
+  confere(r.texto, { foto, tipoLido: r.tipo, estranho: r.estranho, quem: r.quem });
 }
 $('#b-foto').onclick = () => arquivo.click(); arquivo.onchange = () => { const a = arquivo.files[0]; arquivo.value = ''; if (a) lePrint(a); };
 addEventListener('paste', e => { const a = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (a && vista === 'inicio') { e.preventDefault(); lePrint(a); } });

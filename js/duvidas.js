@@ -22,6 +22,7 @@ export const O_QUE = { q: 'O que querem de você?', op: [
 ] };
 const LINK = { q: 'Como você achou esse link?', op: [
   ['Chegou pra mim', 'x', golpe('site', 'Link que chegou sem você pedir', 'Site desconhecido em mensagem não se abre. Se for verdade, você acha a mesma coisa digitando o endereço oficial.', trate('Site desconhecido que chegou sem você pedir. Não abra.'))],
+  ['Um conhecido me mandou', 'gente', calma('Pergunte se foi ele mesmo.', 'Conta de amigo também é roubada, e o primeiro uso é mandar link pros contatos.', ['Ligue ou mande áudio: “foi você que mandou esse link?”', 'Confirmou? Abra, mas não digite senha nem cartão nele.', 'Pediu login, código ou Pix depois de abrir? Feche na hora.'])],
   ['Eu que procurei', 'lupa', calma('Confira a loja antes.', 'Não sei quem é o dono desse site. Dá pra descobrir em dois minutos.', ['Role até o fim da página e procure o CNPJ. Não tem? Saia.', 'Procure o nome da loja no Reclame Aqui.', 'Pague com cartão virtual. Pix e boleto não voltam fácil.'])],
 ] };
 const GRUPO = { q: 'De quem é essa conversa?', op: [
@@ -57,5 +58,6 @@ export function duvidaDe(r) {
   if (r.fim || r.nivel === 'alto' || r.nivel === 'siga') return null;
   if (r.tipo === 'link') return r.nivel !== 'medio' ? null : r.link.conversa ? GRUPO : LINK;
   if (r.pede === 'dinheiro' && !PORTA[r.familia]) return QUEM;
-  return PORTA[r.familia] || (r.familia === 'site' ? LINK : O_QUE);
+  const soConversa = r.links?.some(l => l.conversa) && !r.links.some(l => !l.conversa && !l.oficial && !l.conhecido);
+  return PORTA[r.familia] || (r.familia === 'site' ? (soConversa ? GRUPO : LINK) : O_QUE);
 }

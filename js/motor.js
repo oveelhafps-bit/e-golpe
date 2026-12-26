@@ -33,6 +33,7 @@ export function lerPix(entrada) {
 export const escondeChave = (k, t) => t === 'CPF' ? `***.${k.slice(3, 6)}.${k.slice(6, 9)}-**` : t === 'celular' ? k.replace(/^\+55(\d\d)(\d+)(\d{4})$/, '($1) •••••-$3') : t === 'CNPJ' ? k.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5') : k;
 
 /* ============================ mensagem ============================ */
+const INGLES = /\b(?:the|you|your|yours|is|are|was|has|have|been|please|now|this|that|with|from|our|we|will|can|to|for|and|of|here|get|how|what|just|today|dear|hello|hi|thank|thanks|interested|contact|usted|tiene|ganar|dinero|hola|gracias|aqui mismo|desde|haga|clic|reciba|usa el|nuestro|nuestra)\b/g;
 const EU_MESMO = /\b(?:vou|vai|vamos|ja|irei|acabei de|consegui|estou|tenho que|posso|quer que eu|esqueci de|lembrei de|acabou de|pode deixar que eu|eu|nao|para eu|vim|fui|precisa que eu|deixa que eu|quando eu)\s+(?:te\s+|me\s+|lhe\s+)?$/;
 const num = s => { let x = +(/\d[\d.]*(?:,\d+)?/.exec(s)?.[0] || '0').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.'); if (/\d\s*(?:mil\b|k\b)/i.test(s)) x *= 1e3; return x; };
 // quanto custa de verdade o que mais usam de isca: abaixo disso, novo, não existe
@@ -47,8 +48,9 @@ function trecho(P, [a, b]) { while (a < b && /[\s\W]/.test(P.n[a])) a++; while (
 
 export function fatosDe(P) {
   const f = { n: P.n }, onde = {}; for (const id in FATOS) { const r = acha(id, FATOS[id], P); if (r) { f[id] = true; onde[id] = r; } }
-  const L = P.links, fora = L.filter(l => !l.oficial && !l.conversa && !l.conhecido && !l.artigo);
-  f.link = { tem: !!L.length, estranho: fora.length > 0, falso: L.some(l => l.sinais.some(s => s.peso >= 5)), ruim: L.some(l => l.peso >= 3 || (l.peso >= 2 && !l.graca)), esquisito: fora.some(l => l.peso >= 2 && !l.curto && !l.graca), oficial: L.some(l => l.oficial) && !fora.length && !L.some(l => l.conversa), conversa: L.some(l => l.conversa) };
+  const L = P.links, fora = L.filter(l => !l.oficial && !l.conversa && !l.conhecido && !l.artigo), palavrasEn = new Set(P.n.match(INGLES) || []).size, totalP = (P.n.match(/[a-z]{2,}/g) || []).length;
+  f.gringa = palavrasEn >= 3 && palavrasEn / Math.max(1, totalP) > .14; f.cedo = palavrasEn;
+  f.link = { tem: !!L.length, estranho: fora.length > 0, falso: L.some(l => l.sinais.some(s => s.peso >= 5)), ruim: L.some(l => l.peso >= 3 || (l.peso >= 2 && !l.graca)), esquisito: fora.some(l => l.peso >= 2 && !l.curto && !l.graca), oficial: L.some(l => l.oficial) && !fora.length && !L.some(l => l.conversa), conversa: L.some(l => l.conversa), tema: L.find(l => l.tema)?.tema || '', so_serio: L.some(l => l.oficial || l.conhecido) && !fora.length && !L.some(l => l.conversa) };
   f.valor = P.valores.some(v => v.v); f.pct = Math.max(0, ...P.valores.map(v => v.pct || 0)); f.pix = /\bpix\b/.test(P.n); f.fone = /fonex|zerox/.test(P.n);
   f.familia_quer = /\b(?:familia|pai|mae|pais) (?:dela )?(?:quer|querem|esta|vai)\b/.test(P.n); f.confianca = /\bconfianca\b|\bgolpista\b/.test(P.n); f.consulta = /\bconsulta com\b|\bconsulta (?:medica|odontologica|marcada|desmarcada)\b|\bclinica\b|\bdentista\b/.test(P.n);
   f.estacionamento = /\bvagas? (?:de |na |da )(?:garagem|estacionamento|escola|creche)\b/.test(P.n); f.pesquisa = /\bpesquisa\b|\bperguntas\b|\bquestionario\b/.test(P.n); f.boleto_link = /\bboleto\b/.test(P.n) && /\bvencid|\batras|\bprotesto/.test(P.n);
@@ -81,7 +83,7 @@ const jornal = n => { const c = r => new Set((n.match(r) || [])).size; return c(
 
 const SO_OI = /^\W*(?:(?:oi+|oie|ola|opa|alo|ei|bom dia|boa tarde|boa noite|tudo bem|tudo bom|tudo certo|como vai|como voce esta|esta (?:ai|podendo falar|ocupad\w)|pode falar|posso falar com voce|preciso falar com voce|voce esta ai|mae|pai|avo|tia|tio|filh\w|amig\w|prim\w|voce|com voce|e ai)\W*)+$/;
 const ORDEM = { certo: 3, quase: 2, medio: 1 }, pessoal = f => f.pede_codigo || f.pede_senha || f.numero_novo || f.instala || f.conta_segura || f.entrega_cartao || (f.pede_dinheiro && (f.link.estranho || f.fone || f.pressa)) || f.conto_meu || (f.lucro_isca && f.investe_isca);
-export function olhaMensagem(bruto, estranho) { // estranho: o print mostra que quem mandou não está na agenda
+export function olhaMensagem(bruto, estranho, quem) { // estranho: o print mostra que quem mandou não está na agenda
   const T = prepara(bruto), texto = T.bruto, sinais = [], usados = new Set(), not = jornal(T.n) + (T.links.some(l => l.artigo) ? 3 : 0) + (/\bleia (?:a |mais|materia)|\bmateria completa\b/.test(T.n) ? 3 : 0); let P = T, f = null, casos = [], regra = null;
   for (const p of pedacos(T)) { // fica o pedaço com o caso mais grave
     const g = fatosDe(p); let C = REGRAS.filter(r => r.se(g)); if (not >= 3 && !(pessoal(g) && not < 7)) C = C.filter(r => r.fam === 'site' && g.link.falso && r.t !== 'Link suspeito com isca'); // notícia e corrente de política não são golpe por citar dinheiro
@@ -91,13 +93,19 @@ export function olhaMensagem(bruto, estranho) { // estranho: o print mostra que 
   if (regra) { const alvo = regra.m.find(id => f.onde[id]); poe(alvo || regra.fam, regra.t, regra.p, 8, alvo && f.onde[alvo]); }
   for (const l of T.links) for (const s of l.sinais) if (!sinais.some(x => x.titulo === s.titulo)) sinais.push({ ...s, id: 'link', link: l.host, i: l.i, f: l.f });
   for (const id in SINAL) if (f[id] && !usados.has(id) && !(id === 'garantia' && !(f.investe || f.jogo || f.vaga)) && !(id === 'pressa' && !regra) && !(id === 'pede_codigo' && (f.nao_passe || f.codigo_seu)) && !(id === 'liga' && f.link.oficial)) poe(id, ...SINAL[id], f.onde[id]);
+  if (quem?.tipo === 'email') sinais.push({ id: 'quem', titulo: 'Quem mandou é um e-mail qualquer', porque: `Empresa não manda mensagem pelo endereço ${quem.texto}. É conta descartável, feita só pra disparar golpe.`, peso: 5 });
+  if (quem?.tipo === 'fora') sinais.push({ id: 'quem', titulo: quem.pais ? `Número ${quem.pais}` : 'Número de outro país', porque: 'Empresa daqui não chama ninguém por número de fora. Golpista usa porque não dá pra rastrear.', peso: 5 });
   // sem regra que feche o caso, a soma dos sinais decide
   let total = sinais.reduce((a, s) => a + s.peso, 0); if (f.nao_passe) total -= 4; if (f.so_app) total -= 3; if (f.link.oficial) total -= 3; if (f.casa) total -= 2; if (not >= 3) total -= 6; total = Math.max(0, total);
   let n = regra?.n || (total >= 8 ? 'quase' : total >= 3 ? 'medio' : ''); if (estranho && n === 'medio' && regra?.fam !== 'codigo') n = 'quase';
-  const nivel = n === 'certo' || n === 'quase' ? 'alto' : n === 'medio' ? 'medio' : 'baixo';
+  let nivel = n === 'certo' || n === 'quase' ? 'alto' : n === 'medio' ? 'medio' : 'baixo';
+  // OK se conquista: com site que ninguém conhece, contato por fora, cripto ou vaga no meio, no mínimo falta uma resposta
+  const semDono = T.links.some(l => !l.marcador && !l.oficial && !l.conhecido && !l.artigo), oferta = f.contato_fora || f.vaga_remota || f.renda_dia || f.clube || f.gringa || f.lucro_isca || f.premio || f.emprestimo || (f.cripto && (f.convite || f.valor || f.massa)) || (f.massa && (f.convite || f.clica || f.liga));
+  let piso = ''; if (nivel === 'baixo' && !f.link.so_serio && not < 3) piso = semDono ? 'site' : oferta && !f.casa && !f.vaga_seria && f.palavras < 90 ? 'geral' : estranho ? 'conversa' : '';
+  if (piso) { nivel = estranho && (semDono || oferta) ? 'alto' : 'medio'; if (nivel === 'alto') n = 'quase'; }
   sinais.sort((a, b) => b.peso - a.peso);
   const curta = nivel === 'baixo' && !T.links.length && SO_OI.test(T.n), pede = f.pede_codigo || f.pede_senha ? 'codigo' : f.pede_dinheiro ? 'dinheiro' : f.pede_dados ? 'dados' : f.clica || f.link.estranho ? 'clique' : '';
-  return { tipo: 'mensagem', texto, nivel: curta ? 'medio' : nivel, certeza: n, total, sinais: curta ? [] : sinais.slice(0, 6), links: T.links.filter(l => !l.marcador), pede, familia: curta ? 'curta' : regra?.fam || (f.link.falso ? 'site' : 'geral'), casos: casos.map(r => r.fam + ':' + r.n) };
+  return { tipo: 'mensagem', texto, nivel: curta ? 'medio' : nivel, certeza: n, total, sinais: curta ? [] : sinais.slice(0, 6), links: T.links.filter(l => !l.marcador), pede, familia: curta ? 'curta' : regra?.fam || piso || (f.link.falso ? 'site' : 'geral'), casos: casos.map(r => r.fam + ':' + r.n) };
 }
 
 /* ============================ entrada única ============================ */
@@ -111,7 +119,7 @@ export function oQueE(txt) {
 }
 const GRANDE = /\b(correios|receita|federal|detran|caixa|banco|itau|bradesco|santander|nubank|claro|vivo|tim|enel|sabesp|cpfl|cemig|netflix|amazon|mercado\s*livre|magazine|magalu|shopee|serasa|prefeitura|secretaria|governo|uber|ifood)\b/;
 
-export function analisa(txt, hoje = new Date(), { estranho } = {}) {
+export function analisa(txt, hoje = new Date(), { estranho, quem } = {}) {
   const tipo = oQueE(txt); if (!tipo) return null;
   if (tipo === 'boleto') {
     const m = /(?:\d[\s.\-]*){43,47}\d/.exec(txt), b = lerBoleto(m ? m[0] : txt, hoje); if (!b) return { tipo, invalido: true, nivel: 'medio', sinais: [] };
@@ -133,9 +141,9 @@ export function analisa(txt, hoje = new Date(), { estranho } = {}) {
   }
   if (tipo === 'link') {
     const l = olhaLink(txt.trim()); if (!l) return { ...olhaMensagem(txt), tipo };
-    const nivel = l.peso >= 5 ? 'alto' : l.oficial && !l.peso ? 'confere' : l.conhecido && !l.peso ? 'baixo' : 'medio';
-    return { tipo, texto: txt.trim(), link: l, links: [l], nivel, certeza: l.peso >= 5 ? 'certo' : '', familia: 'site', sinais: l.sinais.map(s => ({ ...s, i: 0, f: txt.trim().length })).sort((a, b) => b.peso - a.peso) };
+    const nivel = l.peso >= 5 || l.tema ? 'alto' : l.oficial && !l.peso ? 'confere' : l.conhecido && !l.peso ? 'baixo' : 'medio';
+    return { tipo, texto: txt.trim(), link: l, links: [l], nivel, certeza: l.peso >= 5 || l.tema ? 'certo' : '', familia: l.tema || 'site', sinais: l.sinais.map(s => ({ ...s, i: 0, f: txt.trim().length })).sort((a, b) => b.peso - a.peso) };
   }
-  return olhaMensagem(txt, estranho);
+  return olhaMensagem(txt, estranho, quem);
 }
 export { BANCOS };
