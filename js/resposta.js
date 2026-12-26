@@ -3,6 +3,7 @@ import { el, $, $$, ic, anima, calmo, espera, stagger, MOLA, PULO, SAI, copia, a
 import { nomeFamilia, ordemDe, passosDe, escondeChave, reais } from './motor.js';
 import { duvidaDe, O_QUE } from './duvidas.js';
 import { escolheCaso } from './socorro.js';
+import { cartaoVistoria } from './vistoria.js';
 
 const ENDERECO = 'https://oveelhafps-bit.github.io/e-golpe/';
 export const placaDe = r => r.nivel === 'alto' ? 'pare' : r.nivel === 'medio' || (r.nivel === 'confere' && r.tipo !== 'link') ? 'atencao' : 'siga';
@@ -44,15 +45,16 @@ export function monta(r, { foto, refaz, corrige }) {
     const vistos = new Set(), S = r.sinais.filter(x => { const k = x.titulo; if (vistos.has(k)) return false; vistos.add(k); return true; });
     if (S.length && (r.nivel === 'alto' || r.nivel === 'medio')) blocos.push(el('section.bloco', {}, el('h3', {}, r.nivel === 'alto' ? 'O que entregou' : 'O que está estranho'), el('ul.sinais', {}, S.map(x => { const i = r.sinais.indexOf(x), m = x.i != null; return el('li', {}, minip(forca(x.peso)), el('div', {}, m ? el('button.ver', { onclick: () => mostraMarca(i) }, x.titulo) : el('b', {}, x.titulo), el('p', {}, x.porque))); }))));
     else if (S.length && r.nivel !== 'siga') blocos.push(el('section.bloco', {}, el('h3', {}, 'Só um detalhe'), el('ul.sinais', {}, S.map(x => el('li', {}, minip('f1'), el('div', {}, el('b', {}, x.titulo), el('p', {}, x.porque)))))));
+    const vis = r.nivel !== 'siga' && !r.fim && cartaoVistoria(r); if (vis) blocos.push(vis);
     const passos = r.passos || (r.nivel === 'alto' ? passosDe(r.familia) : r.nivel === 'confere' || (r.tipo === 'link' && r.nivel === 'baixo') ? ['Confira o endereço de novo depois que a página abrir.', 'Senha e cartão, só se foi você que quis entrar.'] : r.nivel === 'medio' && r.familia !== 'curta' && r.tipo !== 'link' ? passosDe(r.familia) : null);
     if (passos) blocos.push(rota(r.nivel === 'alto' ? 'Faça agora' : r.nivel === 'siga' ? 'Só confira' : r.nivel === 'medio' ? 'Enquanto isso' : 'Se for abrir', passos));
-    if (duv && r.nivel !== 'medio') { const abre = el('button.link', { onclick: () => { const d = decide(r, O_QUE); abre.replaceWith(d); anima(d, { opacity: [0, 1], y: [30, 0] }, MOLA); toque(); } }, 'Ainda desconfio dela'); blocos.push(el('section.bloco.duvido', {}, abre)); }
+    if (duv && r.nivel !== 'medio') { const abre = el('button.bt.branco', { onclick: () => { const d = decide(r, O_QUE); abre.replaceWith(d); anima(d, { opacity: [0, 1], y: [30, 0] }, MOLA); toque(); } }, ic('interroga'), 'Ainda desconfio dela'); blocos.push(abre); }
   } else if (r.tipo === 'boleto') blocos.push(...boleto(r, corrige)); else if (r.tipo === 'pix') blocos.push(...pix(r, corrige));
   /* saídas */
   const msg = resumo(r, t);
   blocos.push(el('div.saidas', {},
     r.nivel === 'alto' && el('a.bt', { href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, ic('zap'), 'Avisar alguém'),
-    el('button.bt.branco', { onclick: refaz }, ic('lupa'), 'Conferir outra'), el('button.bt.perigo', { onclick: () => escolheCaso() }, ic('alerta'), 'Já cliquei ou paguei')));
+    el('button.bt', { class: r.nivel === 'baixo' || r.nivel === 'siga' || (r.nivel === 'confere' && r.tipo === 'link') ? '' : 'branco', onclick: refaz }, ic('lupa'), 'Conferir outra'), r.nivel === 'alto' || r.nivel === 'medio' ? el('button.bt.perigo', { onclick: () => escolheCaso() }, ic('alerta'), 'Já cliquei ou paguei') : el('button.link.ja', { onclick: () => escolheCaso() }, 'Já cliquei ou paguei')));
   cx.replaceChildren(...blocos); const fita = $('.fita', cx); if (fita) anima(fita, { x: '-125%' }, { duration: 0 }); return cx;
 }
 const rota = (t, passos) => el('section.rota', {}, el('h3', {}, t), el('ol', {}, passos.map(p => el('li', {}, p))));

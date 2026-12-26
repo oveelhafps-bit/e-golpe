@@ -30,6 +30,7 @@ Site estático, sem etapa de montagem: é só publicar a pasta.
 | `js/texto.js` | Deixa o texto num jeito só: acento, abreviação, erro, letra trocada |
 | `js/golpes.js` | Os fatos, as regras e os passos de cada golpe |
 | `js/links.js` | Confere endereços |
+| `js/vistoria.js` | A vistoria: até 28 testes próprios no link e no texto, com placar |
 | `js/duvidas.js` | As perguntas que decidem |
 | `js/boleto.js` | Confere e lê o boleto |
 | `js/leitor.js` | Lê print, QR code e código de barras |
@@ -46,9 +47,9 @@ Além das frases em `testes/frases`, o motor foi medido em bases públicas de me
 | Base | Mensagens de golpe | Acusadas |
 | --- | --- | --- |
 | golpes-texto (SMS, WhatsApp e e-mail) | 120 | 100% |
-| FraudWhatsApp.Br | 84 | 83% |
-| FraudTelegram.Br (quase tudo grupo de investimento) | 2.924 | 86% |
+| FraudWhatsApp.Br | 84 | 88% |
+| FraudTelegram.Br (quase tudo grupo de investimento) | 2.924 | 91% |
 
-Nas 3.847 mensagens comuns dessas mesmas bases, 6% foram acusadas. Boa parte é propaganda de aposta e renda extra.
+Nas 3.847 mensagens comuns dessas mesmas bases, 7% foram acusadas. Boa parte é propaganda de aposta e renda extra.
 
 Feito por oveelhagod. Licenças do que foi usado em [LICENCAS.md](LICENCAS.md).

@@ -105,7 +105,7 @@ export function olhaMensagem(bruto, estranho, quem) { // estranho: o print mostr
   if (piso) { nivel = estranho && (semDono || oferta) ? 'alto' : 'medio'; if (nivel === 'alto') n = 'quase'; }
   sinais.sort((a, b) => b.peso - a.peso);
   const curta = nivel === 'baixo' && !T.links.length && SO_OI.test(T.n), pede = f.pede_codigo || f.pede_senha ? 'codigo' : f.pede_dinheiro ? 'dinheiro' : f.pede_dados ? 'dados' : f.clica || f.link.estranho ? 'clique' : '';
-  return { tipo: 'mensagem', texto, nivel: curta ? 'medio' : nivel, certeza: n, total, sinais: curta ? [] : sinais.slice(0, 6), links: T.links.filter(l => !l.marcador), pede, familia: curta ? 'curta' : regra?.fam || piso || (f.link.falso ? 'site' : 'geral'), casos: casos.map(r => r.fam + ':' + r.n) };
+  return { tipo: 'mensagem', texto, nivel: curta ? 'medio' : nivel, certeza: n, total, sinais: curta ? [] : sinais.slice(0, 6), links: T.links.filter(l => !l.marcador), pede, familia: curta ? 'curta' : regra?.fam || piso || (f.link.falso ? 'site' : 'geral'), casos: casos.map(r => r.fam + ':' + r.n), fatos: f, quem };
 }
 
 /* ============================ entrada única ============================ */
