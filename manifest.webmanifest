@@ -1,0 +1,30 @@
+{
+  "name": "É golpe?",
+  "short_name": "É golpe?",
+  "description": "Cole a mensagem, o link, o boleto ou o Pix, ou mande o print. A resposta sai na hora, dentro do seu aparelho.",
+  "lang": "pt-BR",
+  "id": "/e-golpe/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#64b7e9",
+  "theme_color": "#64b7e9",
+  "categories": ["security", "utilities", "finance"],
+  "icons": [
+    { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "img/tela-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Cole a mensagem ou mande o print" },
+    { "src": "img/tela-2.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "A placa responde e mostra o que entregou" },
+    { "src": "img/tela-larga.jpg", "sizes": "1366x768", "type": "image/jpeg", "form_factor": "wide", "label": "Também no computador" }
+  ],
+  "share_target": {
+    "action": "./recebe",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "title": "titulo", "text": "texto", "url": "link", "files": [{ "name": "print", "accept": ["image/*"] }] }
+  }
+}

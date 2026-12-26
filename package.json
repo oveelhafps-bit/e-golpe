@@ -1,0 +1,1 @@
+{ "name": "e-golpe", "private": true, "type": "module", "scripts": { "teste": "node testes/motor.mjs" } }

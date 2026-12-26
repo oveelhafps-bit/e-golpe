@@ -1,0 +1,11 @@
+// Exemplos escritos para o site, no jeito dos golpes mais comuns.
+export const EXEMPLOS = [
+  { id: 'taxa', t: 'Encomenda taxada', m: 'CORREIOS: sua encomenda foi taxada na alfândega. Pague R$ 47,90 em até 24h para liberar: correios-taxas.top/pagar', e: 'O endereço do site. O dos Correios termina em correios.com.br, e taxa se paga lá dentro, nunca por link recebido.' },
+  { id: 'perfil', t: 'Filho com número novo', m: 'Oi mãe, meu celular quebrou, esse é meu número novo. Salva aí! Consegue fazer um pix de 890 reais pra mim hoje? Amanhã te devolvo', e: 'Pressa e dinheiro, sem dizer o nome. Ligue pro número antigo. Se a pessoa atender, acabou a dúvida.' },
+  { id: 'central', t: 'Compra que você não fez', m: 'BANCO: compra aprovada de R$ 3.899,00 no seu cartão final 4417. Se não reconhece, ligue agora para 0800 123 4567', e: 'O telefone na mensagem é do golpista. O verdadeiro está atrás do seu cartão.' },
+  { id: 'codigo', t: 'Código por engano', m: 'Oi, tudo bem? Coloquei seu número sem querer num cadastro. Chegou um código de 6 números por SMS, pode me passar?', e: 'Esse código é a chave do seu WhatsApp. Quem passa perde a conta na hora.' },
+  { id: 'emprego', t: 'Vaga boa demais', m: 'Olá! Trabalhe de casa curtindo vídeos e ganhe de R$ 300 a R$ 900 por dia. Vagas limitadas! Chame no WhatsApp para começar hoje', e: 'Ganho alto por quase nada. Depois pedem um depósito “pra liberar as tarefas”.' },
+  { id: 'devolucao', t: 'Pix por engano', m: 'Boa tarde, fiz um pix errado de 150 reais pra você. Pode devolver nessa outra chave aqui, por favor? É urgente, é o dinheiro do remédio', e: 'Devolver em outra chave. Devolução certa é só pelo botão Devolver, dentro daquele Pix.' },
+  { id: 'gov', t: 'Dinheiro esquecido', m: 'GOV: você tem R$ 1.740,00 a receber. Consulte seu CPF e resgate ainda hoje: valores-a-receber-gov.site', e: 'O governo não manda mensagem pra isso. A consulta é só em valoresareceber.bcb.gov.br.' },
+  { id: 'segura', t: 'Conta segura', m: 'Aqui é da área de segurança do seu banco. Detectamos uma invasão. Para proteger seu saldo, transfira agora para uma conta segura e não comente com ninguém', e: 'Banco nunca pede pra você mover o dinheiro. E pedir segredo é truque pra ninguém te avisar.' },
+];

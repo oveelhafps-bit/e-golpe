@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>É golpe?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Recebeu mensagem, link, boleto ou Pix estranho? Cole aqui ou mande o print e veja na hora o que está errado e o que fazer. Grátis e sem cadastro.">
+<meta name="theme-color" content="#64b7e9">
+<link rel="canonical" href="https://oveelhafps-bit.github.io/e-golpe/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="É golpe?">
+<meta property="og:title" content="É golpe? Confira antes de clicar">
+<meta property="og:description" content="Cole a mensagem, o link, o boleto ou o Pix. Ou mande o print. A resposta sai na hora.">
+<meta property="og:url" content="https://oveelhafps-bit.github.io/e-golpe/">
+<meta property="og:image" content="https://oveelhafps-bit.github.io/e-golpe/img/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="É golpe?">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="fontes/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="vendor/motion.js">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/secoes.css">
+</head>
+<body>
+<a class="pula" href="#campo">Pular para o campo de conferir</a>
+
+<main>
+<div id="app" data-v="inicio" data-nivel="">
+  <div id="ceu" aria-hidden="true"><i class="nuvem n1"></i><i class="nuvem n2"></i><i class="nuvem n3"></i><i class="chao"></i></div>
+  <header id="topo"><button class="x" id="fechar" aria-label="Fechar"><span data-ic="x"></span></button><span class="marca-topo">É golpe?</span></header>
+
+  <img id="placa-foto" src="img/placa.webp" alt="" width="600" height="1100" hidden>
+  <canvas id="placa" aria-hidden="true"></canvas>
+
+  <div id="inicio">
+    <h1>É golpe?</h1>
+    <p class="sub">Cole a mensagem, o link, o boleto ou o Pix. Ou mande o print.</p>
+    <button class="link" id="exemplo">Ver um exemplo</button>
+  </div>
+
+  <form id="caixa">
+    <label class="so-leitor" for="campo">O que você recebeu</label>
+    <textarea id="campo" rows="3" placeholder="Cole aqui o que você recebeu"></textarea>
+    <div class="par"><button type="button" class="bt branco" id="b-colar"><span data-ic="colar"></span>Colar</button><button type="button" class="bt branco" id="b-foto"><span data-ic="foto"></span>Print ou foto</button></div>
+    <button class="bt" type="submit">Conferir</button>
+    <input type="file" id="arquivo" accept="image/*" hidden>
+  </form>
+
+  <div id="resposta" hidden>
+    <div class="vaga" aria-hidden="true"></div>
+    <div class="veredito" role="status" aria-live="assertive"><h2 id="v-t" tabindex="-1"></h2><p id="v-s"></p></div>
+    <div class="folha-r" id="folha-r"></div>
+  </div>
+</div>
+
+<div id="resto">
+  <section id="placas" aria-labelledby="placas-t">
+    <div class="preso">
+      <div class="palco-placa" aria-hidden="true"></div>
+      <div class="textos">
+        <h2 id="placas-t">A placa responde.</h2>
+        <div class="t" data-k="pare"><h3>Pare</h3><p>Achou sinal forte: site que imita marca, pedido de código, dinheiro com pressa. Não clique e não pague.</p></div>
+        <div class="t" data-k="atencao"><h3>Atenção</h3><p>Tem coisa estranha, mas pode ser verdade. Confirme por outro caminho antes de fazer qualquer coisa.</p></div>
+        <div class="t" data-k="siga"><h3>Nada suspeito</h3><p>Não achou nenhum sinal conhecido. Isso não é garantia, porque golpe novo aparece todo dia.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="estrada" aria-hidden="true"></div>
+
+  <section id="golpes" class="faixa clara" aria-labelledby="golpes-t">
+    <div class="miolo">
+      <h2 id="golpes-t">Os que mais chegam no celular.</h2>
+      <p class="gr">Toque em um pra ver como ele aparece e o que entrega.</p>
+      <div id="lista-golpes"></div>
+    </div>
+  </section>
+
+  <section id="cai" class="faixa vermelha" aria-labelledby="cai-t">
+    <div class="miolo dois">
+      <div><h2 id="cai-t">Já caí. E agora?</h2><p class="gr">Respire. Nas primeiras horas dá pra recuperar muita coisa. Escolha o que aconteceu e siga os passos, na ordem.</p></div>
+      <div class="opcoes" id="casos"></div>
+    </div>
+  </section>
+
+  <section id="instalar" class="faixa clara" aria-labelledby="instalar-t">
+    <div class="miolo dois">
+      <div><h2 id="instalar-t">Deixe na tela do celular.</h2><p class="gr">E no celular de quem você quer proteger. No Android instalado, dá pra compartilhar a mensagem ou o print direto com o É golpe?, sem copiar nada.</p><button class="bt" id="bt-instalar" hidden>Instalar agora</button></div>
+      <div class="aparelhos"><div class="abas duas" role="tablist" aria-label="Seu celular"><button role="tab" data-aparelho="iphone" aria-selected="true">iPhone</button><button role="tab" data-aparelho="android" aria-selected="false">Android</button></div>
+        <ol data-passos="iphone"><li>Abra este site no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b>, o quadrado com a seta pra cima.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li></ol>
+        <ol data-passos="android" hidden><li>Abra este site no <b>Chrome</b>.</li><li>Toque nos <b>três pontinhos</b>, no canto de cima.</li><li>Escolha <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</li></ol></div>
+    </div>
+  </section>
+
+  <section id="segredo" class="faixa azul" aria-labelledby="segredo-t">
+    <div class="miolo dois"><h2 id="segredo-t">Ninguém vê o que você confere.</h2><div class="gr"><p>A mensagem, o print, o boleto e o Pix são analisados dentro do seu aparelho. Nada é enviado, nada fica guardado e não tem cadastro.</p><p>Ele também não lê o seu WhatsApp. Só vê o que você colar ou mandar.</p></div></div>
+  </section>
+
+  <section id="duvidas" class="faixa escura" aria-labelledby="duvidas-t">
+    <div class="miolo">
+      <h2 id="duvidas-t">Perguntas rápidas</h2>
+      <details><summary>Deu “nada suspeito”. Posso confiar?</summary><p>Não achar sinal não é garantia. Se a mensagem pede dinheiro, senha ou código, confirme antes por outro caminho: ligue pra pessoa no número que você já tinha, ou abra o app oficial.</p></details>
+      <details><summary>Como ele decide?</summary><p>Procura os sinais dos golpes catalogados pelo Ministério da Justiça: endereço que imita marca, pedido de código, pressa, dinheiro antes de receber. Cada sinal tem um peso. No boleto e no Pix, ele refaz a conta dos números e mostra quem recebe.</p></details>
+      <details><summary>O print funciona mesmo?</summary><p>Funciona. Ele lê o texto do print, o QR code do Pix e o código de barras do boleto. Na primeira vez baixa o leitor, uns 4 MB, então é melhor estar no Wi-Fi. Depois funciona até sem internet.</p></details>
+      <details><summary>E se ele errar?</summary><p>Pode acontecer, nenhuma ferramenta acerta tudo. Use como uma segunda opinião e, na dúvida, não pague. Conta verdadeira pode esperar uma ligação.</p></details>
+      <details><summary>Quanto custa?</summary><p>Nada. Sem plano, sem anúncio e sem limite de uso.</p></details>
+    </div>
+  </section>
+</div>
+</main>
+
+<div class="estrada" aria-hidden="true"></div>
+<footer class="faixa escura">
+  <div class="miolo rodape">
+    <p class="nome" aria-hidden="true">Na dúvida, pare.</p>
+    <nav aria-label="Outros sites"><p>Do mesmo criador</p><a href="https://oveelhafps-bit.github.io/fala-que-eu-resolvo/"><b>Fala que eu resolvo</b><span>Fale tudo embolado, receba separado e pronto</span></a><a href="https://oveelhafps-bit.github.io/janta/"><b>Janta</b><span>Três opções com o que tem na geladeira</span></a></nav>
+    <p class="fino">Feito por oveelhagod. Tipos de golpe segundo a <a href="https://www.gov.br/mj/pt-br/assuntos/alianca-nacional-de-combate-a-fraudes-bancarias-digitais/glossario_final_iniciativa_1-8_v10.pdf" rel="noopener">cartilha do Ministério da Justiça</a>, e regras do Pix segundo o <a href="https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Guia_MED.pdf" rel="noopener">guia do Banco Central</a>. Este site não é do governo nem de nenhum banco. As marcas citadas são dos seus donos.</p>
+  </div>
+</footer>
+
+<div id="folhas"></div>
+<div id="avisos" role="status" aria-live="polite"></div>
+<noscript><p style="position:fixed;inset:auto 0 0;padding:16px;background:#17150f;color:#fff;margin:0;z-index:99">Este site precisa de JavaScript ligado pra conferir as mensagens.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
